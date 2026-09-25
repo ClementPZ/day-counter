@@ -1,6 +1,6 @@
 # SPEC, Days
 
-App Store name: "Days - Countdown & Count up". In app wordmark: "DAYS".
+App Store name: "Days: Countdown & Count up". In app wordmark: "DAYS".
 Designs: `design/png/` (renders) and `design/html/` (source of truth for values).
 
 ## Goal

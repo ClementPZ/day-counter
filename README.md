@@ -2,7 +2,7 @@
 
 ## What it is
 
-"Days - Countdown & Count up", a minimal iOS app that counts days to or since
+"Days: Countdown & Count up", a minimal iOS app that counts days to or since
 a date, with home screen and lock screen widgets. For anyone tracking a trip,
 a launch, or a streak.
 
