@@ -71,19 +71,26 @@ struct DetailView: View {
         switch c.mode {
         case .countdown:
             let remaining = DayMath.daysBetween(today, c.date)
-            if remaining < 0 { return ("Passed on \(date)", "Edit to set a new date") }
-            if remaining == 0 { return ("Today is the day", date) }
-            if DayMath.daysBetween(c.createdAt, today) <= 0 { return ("Until \(date)", "Started today") }
+            if remaining < 0 { return (String(localized: "Passed on \(date)"), String(localized: "Edit to set a new date")) }
+            if remaining == 0 { return (String(localized: "Today is the day"), date) }
+            let until = String(localized: "Until \(date)")
+            if DayMath.daysBetween(c.createdAt, today) <= 0 { return (until, String(localized: "Started today")) }
             let pct = Int(((DayMath.progress(c, now: today) ?? 0) * 100).rounded())
-            return ("Until \(date)", "Started \(DayMath.shortDate(c.createdAt, now: today)) · \(pct)% of the way")
+            let started = DayMath.shortDate(c.createdAt, now: today)
+            return (until, String(localized: "Started \(started) · \(pct)% of the way"))
         case .countUp:
-            if DayMath.daysBetween(c.date, today) < 0 { return ("Starts \(date)", "Counting begins that day") }
-            guard let next = DayMath.nextMilestone(c, now: today) else {
-                return ("Since \(date)", "No milestone set")
+            if DayMath.daysBetween(c.date, today) < 0 {
+                return (String(localized: "Starts \(date)"), String(localized: "Counting begins that day"))
             }
-            if next == n && n > 0 { return ("Since \(date)", "\(n) days today, milestone reached") }
+            let since = String(localized: "Since \(date)")
+            guard let next = DayMath.nextMilestone(c, now: today) else {
+                return (since, String(localized: "No milestone set"))
+            }
+            if next == n && n > 0 { return (since, String(localized: "\(n) days today, milestone reached")) }
             let left = next - n
-            return ("Since \(date)", "\(left) \(left == 1 ? "day" : "days") to your \(next)-day milestone")
+            return (since, left == 1
+                ? String(localized: "1 day to your \(next)-day milestone")
+                : String(localized: "\(left) days to your \(next)-day milestone"))
         }
     }
 }

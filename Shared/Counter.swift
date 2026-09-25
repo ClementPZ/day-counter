@@ -6,8 +6,8 @@ enum CounterMode: String, Codable, CaseIterable {
 
     var label: String {
         switch self {
-        case .countdown: "Countdown"
-        case .countUp: "Count up"
+        case .countdown: String(localized: "Countdown")
+        case .countUp: String(localized: "Count up")
         }
     }
 }
@@ -58,7 +58,7 @@ extension Counter {
         let cal = Calendar.current
         let today = cal.startOfDay(for: .now)
         return Counter(
-            title: "Lisbon trip",
+            title: String(localized: "Lisbon trip"),
             date: cal.date(byAdding: .day, value: 47, to: today)!,
             mode: .countdown,
             createdAt: cal.date(byAdding: .day, value: -18, to: today)!

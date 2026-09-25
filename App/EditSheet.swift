@@ -90,7 +90,8 @@ struct EditSheet: View {
                 .font(.system(size: 17))
                 .foregroundStyle(Theme.muted)
                 .frame(width: 72, height: 44, alignment: .leading)
-            Caption(original == nil ? "New counter" : "Edit counter", size: 12, tracking: 0.24)
+            Caption(original == nil ? String(localized: "New counter") : String(localized: "Edit counter"),
+                    size: 12, tracking: 0.24)
                 .frame(maxWidth: .infinity)
             Color.clear.frame(width: 72, height: 44)
         }
@@ -108,7 +109,7 @@ struct EditSheet: View {
             }
         } label: {
             HStack {
-                Text(milestoneEvery.map { "Every \($0) days" } ?? "None")
+                Text(milestoneEvery.map { String(localized: "Every \($0) days") } ?? String(localized: "None"))
                     .font(.system(size: 17))
                     .foregroundStyle(milestoneEvery == nil ? Theme.muted : .white)
                 Spacer()
@@ -139,9 +140,9 @@ struct EditSheet: View {
         .padding(.bottom, 8)
     }
 
-    private func section<Content: View>(_ label: String, @ViewBuilder content: () -> Content) -> some View {
+    private func section<Content: View>(_ label: LocalizedStringResource, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Caption(label, size: 11, tracking: 0.16)
+            Caption(String(localized: label), size: 11, tracking: 0.16)
             content()
         }
     }

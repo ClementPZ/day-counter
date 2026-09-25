@@ -50,7 +50,13 @@ enum DayMath {
         return calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: counter.date))
     }
 
-    static func unit(_ n: Int) -> String { n == 1 ? "Day" : "Days" }
+    /// The word under the number. A plural variation, not a ternary: French
+    /// reads 0 as singular ("0 jour"), English does not. Xcode refuses a plural
+    /// variation that leaves the number out, so the catalog holds "0 days" and
+    /// the number is cut off here. Both shipped languages put it first.
+    static func unit(_ n: Int) -> String {
+        String(localized: "unit-\(n)").drop { $0.isNumber || $0.isWhitespace }.description
+    }
 
     /// "Tuesday, 10 November", with the year only when it is not the current one.
     static func longDate(_ date: Date, now: Date) -> String {

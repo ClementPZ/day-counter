@@ -31,8 +31,8 @@ enum NotificationScheduler {
                 guard let fire = atHour(counter.date), fire > now else { continue }
                 requests.append((fire, request(
                     id: "\(counter.id)-zero",
-                    title: "Today's the day",
-                    body: "\(counter.title) is here. The countdown hit zero.",
+                    title: String(localized: "Today's the day"),
+                    body: String(localized: "\(counter.title) is here. The countdown hit zero."),
                     fire: fire
                 )))
             case .countUp:
@@ -44,8 +44,8 @@ enum NotificationScheduler {
                        let fire = atHour(day), fire > now {
                         requests.append((fire, request(
                             id: "\(counter.id)-\(value)",
-                            title: "\(value) days",
-                            body: "\(counter.title). \(value) days and counting.",
+                            title: String(localized: "\(value) days"),
+                            body: String(localized: "\(counter.title). \(value) days and counting."),
                             fire: fire
                         )))
                         added += 1

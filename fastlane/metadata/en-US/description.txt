@@ -1,0 +1,18 @@
+A very clean day counter.
+
+Count down to what matters, or count up the days since. Every counter is a title, a date and a mode, and the number updates by itself every day.
+
+COUNTDOWN
+Pick a date and watch the days go. A ring fills from the day you create the counter to the day itself.
+
+COUNT UP
+Days without smoking, days together, days since the move. Count today as day 1 or day 0, your call.
+
+MILESTONES
+Set a milestone every 7, 30, 100 or 365 days and get a quiet notification at 9am when you reach it.
+
+WIDGETS
+One counter on your home screen, one on your lock screen. Pick which counter each widget shows.
+
+SIMPLE ON PURPOSE
+No account, no ads. Your counters stay on your phone. Dark, calm, one number at a time.

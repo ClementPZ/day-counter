@@ -45,7 +45,7 @@ struct IconButton: View {
 }
 
 struct PrimaryButton: View {
-    let title: String
+    let title: LocalizedStringResource
     var width: CGFloat? = nil
     var enabled = true
     let action: () -> Void
@@ -105,13 +105,13 @@ struct AccentToggleStyle: ToggleStyle {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityValue(configuration.isOn ? "On" : "Off")
+        .accessibilityValue(configuration.isOn ? String(localized: "On") : String(localized: "Off"))
         .accessibilityAddTraits(.isToggle)
     }
 }
 
 struct ToggleRow: View {
-    let label: String
+    let label: LocalizedStringResource
     @Binding var isOn: Bool
 
     var body: some View {

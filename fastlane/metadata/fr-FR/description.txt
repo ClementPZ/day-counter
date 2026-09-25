@@ -1,0 +1,18 @@
+Un compteur de jours très épuré.
+
+Comptez à rebours vers ce qui compte, ou comptez les jours écoulés depuis. Chaque compteur est un titre, une date et un mode, et le chiffre se met à jour tout seul chaque jour.
+
+COMPTE À REBOURS
+Choisissez une date et regardez les jours défiler. Un anneau se remplit du jour de création du compteur jusqu’au jour J.
+
+COMPTE CROISSANT
+Jours sans fumer, jours à deux, jours depuis le déménagement. Comptez aujourd’hui comme le jour 1 ou le jour 0, à vous de choisir.
+
+PALIERS
+Fixez un palier tous les 7, 30, 100 ou 365 jours et recevez une notification discrète à 9 h quand vous l’atteignez.
+
+WIDGETS
+Un compteur sur l’écran d’accueil, un sur l’écran verrouillé. Choisissez le compteur que chaque widget affiche.
+
+SIMPLE, VOLONTAIREMENT
+Pas de compte, pas de publicité. Vos compteurs restent sur votre téléphone. Sombre, calme, un chiffre à la fois.
