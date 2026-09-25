@@ -1,1 +1,1 @@
-Days: Compte à rebours
+Days: Compteur de jours

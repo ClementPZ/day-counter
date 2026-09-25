@@ -1,0 +1,101 @@
+default_platform(:ios)
+
+# No secret lives here. The Admin API key is read from the environment,
+# APP_STORE_CONNECT_API_KEY_KEY_ID, _ISSUER_ID and _KEY_FILEPATH, set by the
+# ship-ios-app skill from the Keychain and ~/.appstoreconnect.
+platform :ios do
+  desc "Upload the store listing, screenshots and age rating. Never submits."
+  lane :listing do
+    app_store_connect_api_key
+    deliver(
+      app_identifier: "com.clementpz.days",
+      app_version: "1.0",
+      skip_binary_upload: true,
+      submit_for_review: false,
+      run_precheck_before_submit: false,
+      force: true,
+      overwrite_screenshots: true,
+      app_rating_config_path: "fastlane/age_rating.json"
+    )
+  end
+
+  # deliver's own price_tier still speaks Apple's removed pricing format, so
+  # the price and the availability go through the current endpoints directly.
+  desc "Set the price to Free and open every territory. Does nothing when already set."
+  lane :pricing do
+    app_store_connect_api_key
+    app = Spaceship::ConnectAPI::App.find("com.clementpz.days")
+    c = Spaceship::ConnectAPI.tunes_request_client
+
+    prices = begin
+      c.get("v1/appPriceSchedules/#{app.id}/manualPrices").body["data"]
+    rescue StandardError
+      [] # Apple answers "does not exist" while no schedule was ever created
+    end
+    if prices.empty?
+      points = c.get("v1/apps/#{app.id}/appPricePoints", { "filter[territory]" => "USA", "limit" => 200 }).body["data"]
+      free = points.find { |pt| pt["attributes"]["customerPrice"].to_f == 0.0 }
+      UI.user_error!("No free price point found") unless free
+      c.post("v1/appPriceSchedules", {
+        data: {
+          type: "appPriceSchedules",
+          relationships: {
+            app: { data: { type: "apps", id: app.id } },
+            baseTerritory: { data: { type: "territories", id: "USA" } },
+            manualPrices: { data: [{ type: "appPrices", id: "${price}" }] }
+          }
+        },
+        included: [{
+          type: "appPrices", id: "${price}",
+          attributes: { startDate: nil },
+          relationships: { appPricePoint: { data: { type: "appPricePoints", id: free["id"] } } }
+        }]
+      })
+      UI.success("Price set to Free")
+    else
+      UI.message("Price already set, left alone")
+    end
+
+    available = begin
+      c.get("v1/apps/#{app.id}/appAvailabilityV2")
+      true
+    rescue StandardError
+      false
+    end
+    if available
+      UI.message("Availability already set, left alone")
+    else
+      territories = c.get("v1/territories", { "limit" => 200 }).body["data"].map { |t| t["id"] }
+      c.post("v2/appAvailabilities", {
+        data: {
+          type: "appAvailabilities",
+          attributes: { availableInNewTerritories: true },
+          relationships: {
+            app: { data: { type: "apps", id: app.id } },
+            territoryAvailabilities: { data: territories.each_index.map { |i| { type: "territoryAvailabilities", id: "${t#{i}}" } } }
+          }
+        },
+        included: territories.each_with_index.map do |t, i|
+          {
+            type: "territoryAvailabilities", id: "${t#{i}}",
+            attributes: { available: true },
+            relationships: { territory: { data: { type: "territories", id: t } } }
+          }
+        end
+      })
+      UI.success("Available in #{territories.size} territories")
+    end
+  end
+
+  desc "Attach the latest processed build to version 1.0 and answer the content rights question."
+  lane :attach do
+    app_store_connect_api_key
+    app = Spaceship::ConnectAPI::App.find("com.clementpz.days")
+    version = app.get_edit_app_store_version
+    build = Spaceship::ConnectAPI::Build.all(app_id: app.id, sort: "-uploadedDate", limit: 1).first
+    UI.user_error!("No processed build yet") unless build && build.processing_state == "VALID"
+    version.select_build(build_id: build.id)
+    app.update(attributes: { contentRightsDeclaration: "DOES_NOT_USE_THIRD_PARTY_CONTENT" })
+    UI.success("Build #{build.version} attached, content rights answered")
+  end
+end

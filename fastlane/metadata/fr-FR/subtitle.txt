@@ -1,1 +1,1 @@
-Compteur de jours et widgets
+Compte à rebours et widgets

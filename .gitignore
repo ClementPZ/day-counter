@@ -4,3 +4,8 @@ build/
 DerivedData/
 xcuserdata/
 .DS_Store
+
+# The App Store review contact, personal data, read from disk by deliver
+fastlane/metadata/review_information/
+fastlane/report.xml
+fastlane/README.md
