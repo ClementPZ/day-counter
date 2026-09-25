@@ -116,7 +116,13 @@ struct CounterCard: View {
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Theme.hairline, lineWidth: 1))
         .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .opacity(hasPassed ? 0.8 : 1)
         .accessibilityElement(children: .combine)
+    }
+
+    /// A countdown whose date is behind us, dimmed until it is edited or deleted.
+    private var hasPassed: Bool {
+        counter.mode == .countdown && DayMath.daysBetween(today, counter.date) < 0
     }
 }
 
