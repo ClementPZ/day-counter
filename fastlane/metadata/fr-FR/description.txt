@@ -12,7 +12,7 @@ PALIERS
 Fixez un palier tous les 7, 30, 100 ou 365 jours et recevez une notification discrète à 9 h quand vous l’atteignez.
 
 NOTES
-Chaque compteur peut garder quelques lignes, une liste à cocher ou du texte libre. Liste de bagages, idées de cadeaux, ce qu’il reste à faire avant le jour J.
+Chaque compteur peut garder sa propre liste à cocher, juste sous l’anneau. Liste de bagages, idées de cadeaux, ce qu’il reste à faire avant le jour J.
 
 WIDGETS
 Un compteur sur l’écran d’accueil, un sur l’écran verrouillé. Choisissez le compteur que chaque widget affiche.
