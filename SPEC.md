@@ -41,6 +41,12 @@ Examples: "Days before the holidays" (countdown), "Days without smoking"
     "Since <date>", "N days to your X-day milestone".
   - Count up without milestone: static ring with a dot, "No milestone set".
 - Delete a counter from the edit sheet.
+- **Notes**: reached from Detail only, never from Home nor the widget. One list
+  of lines per counter, one mode for the whole list, Checklist (a box per line,
+  tick state kept) or Free text (same lines, no box). The mode is picked on
+  first use and switchable after, ticks survive a switch. Add a line from the
+  bottom field, return adds it and keeps the keyboard up, swipe to delete, tap
+  to tick in Checklist. No reordering, no sub lists, no editing a line, no sync.
 
 ## Widgets
 
