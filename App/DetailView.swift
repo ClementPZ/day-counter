@@ -6,7 +6,7 @@ struct DetailView: View {
     @Environment(\.today) private var today
     @Environment(\.dismiss) private var dismiss
     @State private var editing: Counter?
-    @State private var showingNotes = false
+    @FocusState private var focusedLine: UUID?
 
     var body: some View {
         ZStack {
@@ -17,9 +17,15 @@ struct DetailView: View {
         }
         .toolbar(.hidden, for: .navigationBar)
         .sheet(item: $editing) { EditSheet(counter: $0) }
-        .navigationDestination(isPresented: $showingNotes) { NotesView(id: id) }
         .onChange(of: store.counter(id: id) == nil) { _, deleted in
             if deleted { dismiss() }
+        }
+        .onAppear {
+            // The checklist always shows at least one row, ready to type into,
+            // so there is nothing to add before there is something to tick.
+            if let counter = store.counter(id: id), counter.notes.isEmpty {
+                store.updateNotes(of: id) { $0.notes = [NoteLine(text: "")] }
+            }
         }
     }
 
@@ -34,63 +40,118 @@ struct DetailView: View {
                 IconButton(systemName: "pencil") { editing = counter }
                     .accessibilityLabel("Edit")
             }
-            ZStack {
-                Ring(progress: DayMath.progress(counter, now: today), lineWidth: 3, dotSize: 6)
-                VStack(spacing: 2) {
-                    Text("\(n)")
-                        .font(Theme.numeral(124))
-                        .tracking(-3.7)
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.4)
-                        .padding(.horizontal, 36)
-                    Text(DayMath.unit(n))
-                        .font(.system(size: 15))
-                        .tracking(0.6)
-                        .foregroundStyle(Theme.muted)
+            ScrollView {
+                VStack(spacing: 0) {
+                    ZStack {
+                        Ring(progress: DayMath.progress(counter, now: today), lineWidth: 3, dotSize: 6)
+                        VStack(spacing: 2) {
+                            Text("\(n)")
+                                .font(Theme.numeral(124))
+                                .tracking(-3.7)
+                                .foregroundStyle(.white)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.4)
+                                .padding(.horizontal, 36)
+                            Text(DayMath.unit(n))
+                                .font(.system(size: 15))
+                                .tracking(0.6)
+                                .foregroundStyle(Theme.muted)
+                        }
+                    }
+                    .frame(width: 320, height: 320)
+                    .padding(.top, 107)
+                    .accessibilityElement(children: .combine)
+                    VStack(spacing: 8) {
+                        Text(lines.primary)
+                            .font(.system(size: 17))
+                            .foregroundStyle(.white)
+                        Text(lines.secondary)
+                            .font(.system(size: 14))
+                            .foregroundStyle(Theme.muted)
+                    }
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 24)
+                    .padding(.top, 46)
+                    notesSection(counter)
+                        .padding(.top, 32)
+                        .padding(.bottom, 24)
                 }
             }
-            .frame(width: 320, height: 320)
-            .padding(.top, 107)
-            .accessibilityElement(children: .combine)
-            VStack(spacing: 8) {
-                Text(lines.primary)
-                    .font(.system(size: 17))
-                    .foregroundStyle(.white)
-                Text(lines.secondary)
-                    .font(.system(size: 14))
-                    .foregroundStyle(Theme.muted)
-            }
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, 24)
-            .padding(.top, 46)
-            notesButton(counter)
-                .padding(.top, 32)
-            Spacer()
+            .scrollDismissesKeyboard(.interactively)
         }
     }
 
-    private func notesButton(_ counter: Counter) -> some View {
-        Button { showingNotes = true } label: {
-            HStack(spacing: 8) {
-                Text("Notes")
-                    .foregroundStyle(.white)
-                if !counter.notes.isEmpty {
-                    Text("\(counter.notes.count)")
-                        .foregroundStyle(Theme.muted)
+    // MARK: Notes
+
+    private func notesSection(_ counter: Counter) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Caption("Notes", size: 11, tracking: 0.14)
+            VStack(spacing: 0) {
+                ForEach(counter.notes) { line in
+                    noteRow(line)
+                    if line.id != counter.notes.last?.id {
+                        Divider().overlay(Theme.hairlineStrong)
+                    }
                 }
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(Theme.muted)
             }
-            .font(.system(size: 15))
-            .padding(.horizontal, 18)
-            .frame(height: 40)
-            .background(Theme.surface, in: Capsule())
-            .overlay(Capsule().strokeBorder(Theme.hairline, lineWidth: 1))
-            .contentShape(Capsule())
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Theme.hairline, lineWidth: 1))
+            IconButton(systemName: "plus", bordered: true, color: Theme.ringEnd, action: addLine)
+                .accessibilityLabel("Add line")
         }
-        .buttonStyle(.plain)
+        .padding(.horizontal, 24)
+    }
+
+    private func noteRow(_ line: NoteLine) -> some View {
+        HStack(spacing: 14) {
+            Button {
+                store.updateNotes(of: id) { counter in
+                    guard let i = counter.notes.firstIndex(where: { $0.id == line.id }) else { return }
+                    counter.notes[i].done.toggle()
+                }
+            } label: {
+                Image(systemName: line.done ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 22, weight: .light))
+                    .foregroundStyle(line.done ? Theme.ringEnd : Theme.muted)
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(line.done ? String(localized: "Checked") : String(localized: "Not checked"))
+            TextField("", text: textBinding(for: line.id), prompt: Text("Your checklist").foregroundStyle(Theme.muted.opacity(0.6)))
+                .font(.system(size: 17))
+                .foregroundStyle(line.done ? Theme.muted : .white)
+                .strikethrough(line.done, color: Theme.muted)
+                .tint(Theme.ringStart)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .focused($focusedLine, equals: line.id)
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 52)
+        .contentShape(Rectangle())
+        .contextMenu {
+            Button("Delete", systemImage: "trash", role: .destructive) {
+                store.updateNotes(of: id) { $0.notes.removeAll { $0.id == line.id } }
+            }
+        }
+    }
+
+    /// A binding straight into the store, so typing saves as it goes, the
+    /// same as every other field on this screen.
+    private func textBinding(for lineID: UUID) -> Binding<String> {
+        Binding(
+            get: { store.counter(id: id)?.notes.first(where: { $0.id == lineID })?.text ?? "" },
+            set: { newValue in
+                store.updateNotes(of: id) { counter in
+                    guard let i = counter.notes.firstIndex(where: { $0.id == lineID }) else { return }
+                    counter.notes[i].text = newValue
+                }
+            }
+        )
+    }
+
+    private func addLine() {
+        let line = NoteLine(text: "")
+        store.updateNotes(of: id) { $0.notes.append(line) }
+        focusedLine = line.id
     }
 
     private func captionLines(_ c: Counter, days n: Int) -> (primary: String, secondary: String) {
