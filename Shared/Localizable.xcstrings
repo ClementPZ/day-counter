@@ -61,6 +61,26 @@
         }
       }
     },
+    "Add a line" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une ligne"
+          }
+        }
+      }
+    },
+    "Add line" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter la ligne"
+          }
+        }
+      }
+    },
     "Back" : {
       "localizations" : {
         "fr" : {
@@ -77,6 +97,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler"
+          }
+        }
+      }
+    },
+    "Checked" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cochée"
+          }
+        }
+      }
+    },
+    "Checklist" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste à cocher"
           }
         }
       }
@@ -231,6 +271,36 @@
         }
       }
     },
+    "Free text" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texte libre"
+          }
+        }
+      }
+    },
+    "How do you want to keep these notes?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment voulez-vous tenir ces notes ?"
+          }
+        }
+      }
+    },
+    "Lines you tick off" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cochez chaque ligne une fois faite"
+          }
+        }
+      }
+    },
     "Lisbon trip" : {
       "localizations" : {
         "fr" : {
@@ -301,6 +371,16 @@
         }
       }
     },
+    "No lines yet" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune ligne pour l’instant"
+          }
+        }
+      }
+    },
     "No milestone set" : {
       "localizations" : {
         "fr" : {
@@ -317,6 +397,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun"
+          }
+        }
+      }
+    },
+    "Not checked" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non cochée"
+          }
+        }
+      }
+    },
+    "Notes" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes"
           }
         }
       }
@@ -377,6 +477,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisissez le compteur affiché par ce widget."
+          }
+        }
+      }
+    },
+    "Plain lines, no boxes" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des lignes simples, sans case"
           }
         }
       }
@@ -497,6 +607,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jusqu’au %@"
+          }
+        }
+      }
+    },
+    "You can switch later." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pourrez changer plus tard."
           }
         }
       }

@@ -6,6 +6,7 @@ struct DetailView: View {
     @Environment(\.today) private var today
     @Environment(\.dismiss) private var dismiss
     @State private var editing: Counter?
+    @State private var showingNotes = false
 
     var body: some View {
         ZStack {
@@ -16,6 +17,7 @@ struct DetailView: View {
         }
         .toolbar(.hidden, for: .navigationBar)
         .sheet(item: $editing) { EditSheet(counter: $0) }
+        .navigationDestination(isPresented: $showingNotes) { NotesView(id: id) }
         .onChange(of: store.counter(id: id) == nil) { _, deleted in
             if deleted { dismiss() }
         }
@@ -62,8 +64,33 @@ struct DetailView: View {
             .multilineTextAlignment(.center)
             .padding(.horizontal, 24)
             .padding(.top, 46)
+            notesButton(counter)
+                .padding(.top, 32)
             Spacer()
         }
+    }
+
+    private func notesButton(_ counter: Counter) -> some View {
+        Button { showingNotes = true } label: {
+            HStack(spacing: 8) {
+                Text("Notes")
+                    .foregroundStyle(.white)
+                if !counter.notes.isEmpty {
+                    Text("\(counter.notes.count)")
+                        .foregroundStyle(Theme.muted)
+                }
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(Theme.muted)
+            }
+            .font(.system(size: 15))
+            .padding(.horizontal, 18)
+            .frame(height: 40)
+            .background(Theme.surface, in: Capsule())
+            .overlay(Capsule().strokeBorder(Theme.hairline, lineWidth: 1))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 
     private func captionLines(_ c: Counter, days n: Int) -> (primary: String, secondary: String) {

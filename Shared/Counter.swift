@@ -12,6 +12,27 @@ enum CounterMode: String, Codable, CaseIterable {
     }
 }
 
+/// How a counter's notes are shown. One list of lines for both, only the box differs.
+enum NotesMode: String, Codable, CaseIterable {
+    case checklist
+    case text
+
+    var label: String {
+        switch self {
+        case .checklist: String(localized: "Checklist")
+        case .text: String(localized: "Free text")
+        }
+    }
+}
+
+/// One line of a counter's notes. `done` is kept in free text mode too, so
+/// switching back to checklist brings the ticks back.
+struct NoteLine: Codable, Identifiable, Hashable {
+    var id: UUID = UUID()
+    var text: String
+    var done: Bool = false
+}
+
 /// One counter. Stores a date, never a number: the number is computed at display time.
 struct Counter: Codable, Identifiable, Hashable {
     var id: UUID = UUID()
@@ -26,9 +47,13 @@ struct Counter: Codable, Identifiable, Hashable {
     var milestoneEvery: Int? = nil
     /// Start of the countdown progress ring.
     var createdAt: Date = Date()
+    /// Notes page, app only. Nil until the user picks a mode.
+    var notesMode: NotesMode? = nil
+    var notes: [NoteLine] = []
 
     init(id: UUID = UUID(), title: String, date: Date, mode: CounterMode, showTitle: Bool = true,
-         countTodayAsDayOne: Bool = false, milestoneEvery: Int? = nil, createdAt: Date = Date()) {
+         countTodayAsDayOne: Bool = false, milestoneEvery: Int? = nil, createdAt: Date = Date(),
+         notesMode: NotesMode? = nil, notes: [NoteLine] = []) {
         self.id = id
         self.title = title
         self.date = date
@@ -37,6 +62,8 @@ struct Counter: Codable, Identifiable, Hashable {
         self.countTodayAsDayOne = countTodayAsDayOne
         self.milestoneEvery = milestoneEvery
         self.createdAt = createdAt
+        self.notesMode = notesMode
+        self.notes = notes
     }
 
     // Tolerant decoding, so a field added later never wipes stored counters.
@@ -50,6 +77,8 @@ struct Counter: Codable, Identifiable, Hashable {
         countTodayAsDayOne = try c.decodeIfPresent(Bool.self, forKey: .countTodayAsDayOne) ?? false
         milestoneEvery = try c.decodeIfPresent(Int.self, forKey: .milestoneEvery)
         createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt) ?? date
+        notesMode = try c.decodeIfPresent(NotesMode.self, forKey: .notesMode)
+        notes = try c.decodeIfPresent([NoteLine].self, forKey: .notes) ?? []
     }
 }
 

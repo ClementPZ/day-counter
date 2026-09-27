@@ -23,6 +23,15 @@ final class CounterStore {
         persist()
     }
 
+    /// Notes show neither on the widget nor in a notification, so a change to
+    /// them skips both reloads. A widget reload per tick would eat WidgetKit's
+    /// daily refresh budget for nothing.
+    func updateNotes(of id: UUID, _ change: (inout Counter) -> Void) {
+        guard let i = counters.firstIndex(where: { $0.id == id }) else { return }
+        change(&counters[i])
+        SharedStorage.save(counters)
+    }
+
     func delete(id: UUID) {
         counters.removeAll { $0.id == id }
         persist()

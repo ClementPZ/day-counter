@@ -125,13 +125,21 @@ struct ToggleRow: View {
     }
 }
 
+/// A choice the switcher can show.
+protocol SwitcherOption: Hashable, CaseIterable where AllCases: RandomAccessCollection {
+    var label: String { get }
+}
+
+extension CounterMode: SwitcherOption {}
+extension NotesMode: SwitcherOption {}
+
 /// Two option switcher, as in the design.
-struct ModeSwitcher: View {
-    @Binding var mode: CounterMode
+struct ModeSwitcher<Option: SwitcherOption>: View {
+    @Binding var mode: Option
 
     var body: some View {
         HStack(spacing: 2) {
-            ForEach(CounterMode.allCases, id: \.self) { option in
+            ForEach(Array(Option.allCases), id: \.self) { option in
                 let selected = option == mode
                 Button {
                     withAnimation(.snappy(duration: 0.2)) { mode = option }
