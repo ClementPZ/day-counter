@@ -4,35 +4,12 @@
     "%@" : {
 
     },
-    "%@ is here. The countdown hit zero." : {
-      "extractionState" : "stale",
+    "%lld days and counting." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@, c’est aujourd’hui. Le compte à rebours est à zéro."
-          }
-        }
-      }
-    },
-    "%@. %lld days and counting." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@. %lld jours, et ça continue."
-          }
-        }
-      }
-    },
-    "%lld days" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld jours"
+            "value" : "%lld jours, et ça continue."
           }
         }
       }
@@ -66,6 +43,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 jour avant votre palier de %lld jours"
+          }
+        }
+      }
+    },
+    "A to Z" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A à Z"
+          }
+        }
+      }
+    },
+    "All" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout"
           }
         }
       }
@@ -270,6 +267,16 @@
         }
       }
     },
+    "Farthest date" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date la plus lointaine"
+          }
+        }
+      }
+    },
     "Lisbon trip" : {
       "localizations" : {
         "fr" : {
@@ -313,6 +320,16 @@
         }
       }
     },
+    "Nearest date" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date la plus proche"
+          }
+        }
+      }
+    },
     "New counter" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -320,6 +337,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouveau compteur"
+          }
+        }
+      }
+    },
+    "No count ups" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun compte croissant"
+          }
+        }
+      }
+    },
+    "No countdowns" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun compte à rebours"
           }
         }
       }
@@ -452,6 +489,36 @@
         }
       }
     },
+    "Pin" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Épingler"
+          }
+        }
+      }
+    },
+    "Pinned" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Épinglé"
+          }
+        }
+      }
+    },
+    "Recently added" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutés récemment"
+          }
+        }
+      }
+    },
     "Save counter" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -481,6 +548,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Depuis le %@"
+          }
+        }
+      }
+    },
+    "Sort" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trier"
           }
         }
       }
@@ -610,6 +687,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Unpin" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désépingler"
           }
         }
       }

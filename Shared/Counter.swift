@@ -35,10 +35,12 @@ struct Counter: Codable, Identifiable, Hashable {
     var createdAt: Date = Date()
     /// Checklist shown under the ring on the detail screen, app only.
     var notes: [NoteLine] = []
+    /// Kept at the top of the Home list, whatever the sort.
+    var pinned: Bool = false
 
     init(id: UUID = UUID(), title: String, date: Date, mode: CounterMode, showTitle: Bool = true,
          countTodayAsDayOne: Bool = false, milestoneEvery: Int? = nil, createdAt: Date = Date(),
-         notes: [NoteLine] = []) {
+         notes: [NoteLine] = [], pinned: Bool = false) {
         self.id = id
         self.title = title
         self.date = date
@@ -48,6 +50,7 @@ struct Counter: Codable, Identifiable, Hashable {
         self.milestoneEvery = milestoneEvery
         self.createdAt = createdAt
         self.notes = notes
+        self.pinned = pinned
     }
 
     // Tolerant decoding, so a field added later never wipes stored counters.
@@ -62,6 +65,7 @@ struct Counter: Codable, Identifiable, Hashable {
         milestoneEvery = try c.decodeIfPresent(Int.self, forKey: .milestoneEvery)
         createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt) ?? date
         notes = try c.decodeIfPresent([NoteLine].self, forKey: .notes) ?? []
+        pinned = try c.decodeIfPresent(Bool.self, forKey: .pinned) ?? false
     }
 }
 

@@ -20,6 +20,27 @@ struct TopBar<Leading: View, Trailing: View>: View {
     }
 }
 
+/// The round or bare glyph of an icon button, also used as a Menu label.
+struct IconGlyph: View {
+    let systemName: String
+    var bordered = false
+    var color: Color = Theme.muted
+
+    var body: some View {
+        Image(systemName: systemName)
+            .font(.system(size: bordered ? 18 : 17, weight: .light))
+            .foregroundStyle(color)
+            .frame(width: 44, height: 44)
+            .background {
+                if bordered {
+                    Circle().fill(Theme.surface)
+                        .overlay(Circle().strokeBorder(Theme.hairline, lineWidth: 1))
+                }
+            }
+            .contentShape(Circle())
+    }
+}
+
 struct IconButton: View {
     let systemName: String
     var bordered = false
@@ -28,17 +49,7 @@ struct IconButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: systemName)
-                .font(.system(size: bordered ? 18 : 17, weight: .light))
-                .foregroundStyle(color)
-                .frame(width: 44, height: 44)
-                .background {
-                    if bordered {
-                        Circle().fill(Theme.surface)
-                            .overlay(Circle().strokeBorder(Theme.hairline, lineWidth: 1))
-                    }
-                }
-                .contentShape(Circle())
+            IconGlyph(systemName: systemName, bordered: bordered, color: color)
         }
         .buttonStyle(.plain)
     }
@@ -125,20 +136,25 @@ struct ToggleRow: View {
     }
 }
 
-/// Two option switcher, as in the design.
-struct ModeSwitcher: View {
-    @Binding var mode: CounterMode
+/// Segmented switcher in the design's look, for any short list of options.
+struct SegmentedSwitcher<Option: Hashable>: View {
+    let options: [Option]
+    @Binding var selection: Option
+    let label: (Option) -> String
 
     var body: some View {
         HStack(spacing: 2) {
-            ForEach(CounterMode.allCases, id: \.self) { option in
-                let selected = option == mode
+            ForEach(options, id: \.self) { option in
+                let selected = option == selection
                 Button {
-                    withAnimation(.snappy(duration: 0.2)) { mode = option }
+                    withAnimation(.snappy(duration: 0.2)) { selection = option }
                 } label: {
-                    Text(option.label)
+                    Text(label(option))
                         .font(.system(size: 15, weight: selected ? .medium : .regular))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                         .foregroundStyle(selected ? .white : Theme.muted)
+                        .padding(.horizontal, 4)
                         .frame(maxWidth: .infinity)
                         .frame(height: 38)
                         .background {
@@ -158,5 +174,14 @@ struct ModeSwitcher: View {
         .padding(2)
         .frame(height: 44)
         .fieldBackground()
+    }
+}
+
+/// Two option switcher, as in the design.
+struct ModeSwitcher: View {
+    @Binding var mode: CounterMode
+
+    var body: some View {
+        SegmentedSwitcher(options: CounterMode.allCases, selection: $mode, label: \.label)
     }
 }

@@ -13,10 +13,66 @@ enum SheetTarget: Identifiable {
     }
 }
 
+/// Which counters the Home list shows.
+enum HomeFilter: String, CaseIterable {
+    case all, countdown, countUp
+
+    var label: String {
+        switch self {
+        case .all: String(localized: "All")
+        case .countdown: CounterMode.countdown.label
+        case .countUp: CounterMode.countUp.label
+        }
+    }
+
+    func accepts(_ counter: Counter) -> Bool {
+        switch self {
+        case .all: true
+        case .countdown: counter.mode == .countdown
+        case .countUp: counter.mode == .countUp
+        }
+    }
+}
+
+/// The order of the Home list. Pinned counters stay on top whatever the sort.
+enum HomeSort: String, CaseIterable, Identifiable {
+    case nearest, farthest, recent, title
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .nearest: String(localized: "Nearest date")
+        case .farthest: String(localized: "Farthest date")
+        case .recent: String(localized: "Recently added")
+        case .title: String(localized: "A to Z")
+        }
+    }
+
+    /// "Nearest" is the gap in days between today and the counter's date, a
+    /// countdown still to come and a count up started a while ago alike.
+    func ordered(_ counters: [Counter], today: Date) -> [Counter] {
+        func gap(_ c: Counter) -> Int { abs(DayMath.daysBetween(today, c.date)) }
+        let sorted: [Counter]
+        switch self {
+        case .nearest: sorted = counters.sorted { (gap($0), $0.createdAt) < (gap($1), $1.createdAt) }
+        case .farthest: sorted = counters.sorted { (gap($0), $0.createdAt) > (gap($1), $1.createdAt) }
+        case .recent: sorted = counters.sorted { $0.createdAt > $1.createdAt }
+        case .title: sorted = counters.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+        }
+        return sorted.filter(\.pinned) + sorted.filter { !$0.pinned }
+    }
+}
+
 struct HomeView: View {
     @Environment(CounterStore.self) private var store
+    @Environment(\.today) private var today
+    @AppStorage("home.filter") private var filter: HomeFilter = .all
+    @AppStorage("home.sort") private var sort: HomeSort = .recent
     @State private var path: [UUID] = []
     @State private var sheet: SheetTarget?
+    @State private var pendingDelete: Counter?
+    @State private var celebrations: [Celebration] = []
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -24,7 +80,7 @@ struct HomeView: View {
                 Theme.background.ignoresSafeArea()
                 VStack(spacing: 0) {
                     TopBar(title: "Days") {
-                        Color.clear
+                        if !store.counters.isEmpty { sortMenu }
                     } trailing: {
                         IconButton(systemName: "plus", bordered: true, color: Theme.ringEnd) { sheet = .new }
                             .accessibilityLabel("New counter")
@@ -32,6 +88,9 @@ struct HomeView: View {
                     if store.counters.isEmpty {
                         EmptyState { sheet = .new }
                     } else {
+                        SegmentedSwitcher(options: HomeFilter.allCases, selection: $filter, label: \.label)
+                            .padding(.horizontal, 24)
+                            .padding(.top, 16)
                         list
                     }
                 }
@@ -47,6 +106,30 @@ struct HomeView: View {
             case .edit(let counter): EditSheet(counter: counter)
             }
         }
+        .confirmationDialog(
+            "Delete this counter?",
+            isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
+            titleVisibility: .visible,
+            presenting: pendingDelete
+        ) { counter in
+            Button("Delete", role: .destructive) { store.delete(id: counter.id) }
+            Button("Cancel", role: .cancel) {}
+        } message: { counter in
+            Text(verbatim: counter.title)
+        }
+        .overlay {
+            if let current = celebrations.first {
+                CelebrationView(celebration: current) {
+                    celebrations.removeAll { $0.id == current.id }
+                }
+                .id(current.id)
+                .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.3), value: celebrations.first?.id)
+        .sensoryFeedback(trigger: celebrations.first?.id) { _, new in new == nil ? nil : .success }
+        .onChange(of: today, initial: true) { queueCelebrations() }
+        .onChange(of: sheet?.id) { _, id in if id == nil { queueCelebrations() } }
         .onOpenURL { url in
             // days://counter/<uuid>, from a widget tap.
             guard url.scheme == "days", url.host == "counter",
@@ -57,27 +140,65 @@ struct HomeView: View {
         }
     }
 
+    /// A celebration waits for the Home screen to be free of a sheet, otherwise it plays unseen behind it.
+    private func queueCelebrations() {
+        guard sheet == nil else { return }
+        celebrations.append(contentsOf: CelebrationLedger.claim(store.counters, now: today))
+    }
+
+    private var sortMenu: some View {
+        Menu {
+            Picker("Sort", selection: $sort) {
+                ForEach(HomeSort.allCases) { Text($0.label).tag($0) }
+            }
+        } label: {
+            IconGlyph(systemName: "arrow.up.arrow.down", bordered: true)
+        }
+        .accessibilityLabel("Sort")
+    }
+
+    @ViewBuilder
     private var list: some View {
-        ScrollView {
-            LazyVStack(spacing: 12) {
-                ForEach(store.counters) { counter in
-                    NavigationLink(value: counter.id) {
-                        CounterCard(counter: counter)
-                    }
-                    .buttonStyle(.plain)
-                    .contextMenu {
-                        Button("Edit", systemImage: "pencil") { sheet = .edit(counter) }
-                        Button("Delete", systemImage: "trash", role: .destructive) {
-                            store.delete(id: counter.id)
+        let items = sort.ordered(store.counters.filter(filter.accepts), today: today)
+        if items.isEmpty {
+            Text(filter == .countdown ? "No countdowns" : "No count ups")
+                .font(.system(size: 15))
+                .foregroundStyle(Theme.muted)
+                .padding(.top, 64)
+            Spacer()
+        } else {
+            List {
+                ForEach(items) { counter in
+                    Button { path.append(counter.id) } label: { CounterCard(counter: counter) }
+                        .buttonStyle(.plain)
+                        .listRowInsets(EdgeInsets(top: 6, leading: 24, bottom: 6, trailing: 24))
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                        .swipeActions(edge: .leading) {
+                            Button {
+                                withAnimation(.snappy) { store.togglePin(id: counter.id) }
+                            } label: {
+                                counter.pinned
+                                    ? Label("Unpin", systemImage: "pin.slash")
+                                    : Label("Pin", systemImage: "pin")
+                            }
+                            .tint(Theme.ringStart)
                         }
-                    }
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            Button("Delete", systemImage: "trash", role: .destructive) { pendingDelete = counter }
+                        }
+                        .contextMenu {
+                            Button("Edit", systemImage: "pencil") { sheet = .edit(counter) }
+                            Button("Delete", systemImage: "trash", role: .destructive) { pendingDelete = counter }
+                        }
                 }
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 32)
-            .padding(.bottom, 24)
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .scrollIndicators(.hidden)
+            .contentMargins(.top, 10, for: .scrollContent)
+            .contentMargins(.bottom, 18, for: .scrollContent)
         }
-        .scrollIndicators(.hidden)
     }
 }
 
@@ -116,6 +237,15 @@ struct CounterCard: View {
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Theme.hairline, lineWidth: 1))
         .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay(alignment: .topTrailing) {
+            if counter.pinned {
+                Image(systemName: "pin.fill")
+                    .font(.system(size: 11))
+                    .foregroundStyle(Theme.ringEnd)
+                    .padding(14)
+                    .accessibilityLabel("Pinned")
+            }
+        }
         .opacity(hasPassed ? 0.8 : 1)
         .accessibilityElement(children: .combine)
     }

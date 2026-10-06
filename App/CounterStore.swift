@@ -32,6 +32,13 @@ final class CounterStore {
         SharedStorage.save(counters)
     }
 
+    /// Pinning changes neither the widget nor a notification, so it skips both reloads.
+    func togglePin(id: UUID) {
+        guard let i = counters.firstIndex(where: { $0.id == id }) else { return }
+        counters[i].pinned.toggle()
+        SharedStorage.save(counters)
+    }
+
     func delete(id: UUID) {
         counters.removeAll { $0.id == id }
         persist()

@@ -103,7 +103,7 @@ struct DetailView: View {
     }
 
     private func noteRow(_ line: NoteLine) -> some View {
-        HStack(spacing: 14) {
+        HStack(alignment: .top, spacing: 14) {
             Button {
                 store.updateNotes(of: id) { counter in
                     guard let i = counter.notes.firstIndex(where: { $0.id == line.id }) else { return }
@@ -113,19 +113,22 @@ struct DetailView: View {
                 Image(systemName: line.done ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 22, weight: .light))
                     .foregroundStyle(line.done ? Theme.ringEnd : Theme.muted)
+                    .frame(height: 52)
             }
             .buttonStyle(.plain)
             .accessibilityValue(line.done ? String(localized: "Checked") : String(localized: "Not checked"))
-            TextField("", text: textBinding(for: line.id), prompt: Text("Your checklist").foregroundStyle(Theme.muted.opacity(0.6)))
+            TextField("", text: textBinding(for: line.id), prompt: Text("Your checklist").foregroundStyle(Theme.muted.opacity(0.6)), axis: .vertical)
                 .font(.system(size: 17))
                 .foregroundStyle(line.done ? Theme.muted : .white)
                 .strikethrough(line.done, color: Theme.muted)
                 .tint(Theme.ringStart)
+                .submitLabel(.done)
+                .padding(.vertical, 15)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .focused($focusedLine, equals: line.id)
         }
         .padding(.horizontal, 16)
-        .frame(height: 52)
+        .frame(minHeight: 52)
         .contentShape(Rectangle())
         .contextMenu {
             Button("Delete", systemImage: "trash", role: .destructive) {
@@ -140,10 +143,14 @@ struct DetailView: View {
         Binding(
             get: { store.counter(id: id)?.notes.first(where: { $0.id == lineID })?.text ?? "" },
             set: { newValue in
+                // A multi line field takes Return as a new line, a checklist line wants it as Done.
+                let ended = newValue.contains("\n")
+                let text = newValue.replacingOccurrences(of: "\n", with: "")
                 store.updateNotes(of: id) { counter in
                     guard let i = counter.notes.firstIndex(where: { $0.id == lineID }) else { return }
-                    counter.notes[i].text = newValue
+                    counter.notes[i].text = text
                 }
+                if ended { focusedLine = nil }
             }
         )
     }
