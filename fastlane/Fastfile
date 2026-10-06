@@ -100,8 +100,9 @@ platform :ios do
     app_store_connect_api_key
     app = Spaceship::ConnectAPI::App.find("com.clementpz.days")
     version = app.get_edit_app_store_version
-    build = Spaceship::ConnectAPI::Build.all(app_id: app.id, sort: "-uploadedDate", limit: 1).first
-    UI.user_error!("No processed build yet") unless build && build.processing_state == "VALID"
+    builds = Spaceship::ConnectAPI::Build.all(app_id: app.id, sort: "-uploadedDate", limit: 10)
+    build = builds.find { |b| b.pre_release_version&.version == store_version && b.processing_state == "VALID" }
+    UI.user_error!("No processed build for #{store_version} yet") unless build
     version.select_build(build_id: build.id)
     app.update(attributes: { contentRightsDeclaration: "DOES_NOT_USE_THIRD_PARTY_CONTENT" })
     UI.success("Build #{build.version} attached, content rights answered")
