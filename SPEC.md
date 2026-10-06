@@ -29,7 +29,11 @@ Examples: "Days before the holidays" (countdown), "Days without smoking"
 ## Screens
 
 - **Home**: list of counter cards, title and mode on the left, number and
-  "Days" on the right. Empty state with a "New counter" button.
+  "Days" on the right. Empty state with a "New counter" button. A switcher
+  above the list filters All (default), Countdown, Count up, a menu in the top
+  bar sorts by nearest date, farthest date, recently added (default) or A to Z,
+  both are remembered. Swipe right pins a card to the top, shown by a small
+  pin, swipe left deletes after a confirmation.
 - **New / Edit sheet**: title, mode (Countdown / Count up), date wheel
   (Target date or Start date), "Show title on widget" toggle.
   Count up only: "Count today as day 1" toggle, and a milestone selector
@@ -57,6 +61,9 @@ Examples: "Days before the holidays" (countdown), "Days without smoking"
 
 - Local notification at 9am on the day a countdown reaches 0.
 - Local notification at 9am on each count up milestone.
+- The notification title is the counter's title.
+- Celebration: opening the app on one of those days plays a full screen
+  moment once, the counter's title, confetti and a haptic, tap to close.
 - Permission asked on the first counter save.
 
 ## Tokens
