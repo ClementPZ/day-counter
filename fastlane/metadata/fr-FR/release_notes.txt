@@ -1,1 +1,7 @@
-Première version.
+Nouveautés de la 1.1 :
+- Filtrez la liste par compte à rebours ou compte croissant.
+- Triez-la par date la plus proche, la plus lointaine, ajout récent ou ordre alphabétique.
+- Glissez un compteur vers la droite pour l’épingler en haut, vers la gauche pour le supprimer, avec confirmation.
+- Un petit moment de fête avec des confettis quand un compte à rebours arrive à zéro ou qu’un palier est atteint.
+- Les notifications affichent désormais le titre du compteur.
+- Les longues lignes de la liste à cocher passent à la ligne.

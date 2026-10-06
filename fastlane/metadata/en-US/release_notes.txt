@@ -1,1 +1,7 @@
-First release.
+New in 1.1:
+- Filter the list by Countdown or Count up.
+- Sort it by nearest date, farthest date, recently added or A to Z.
+- Swipe right on a counter to pin it to the top, swipe left to delete it, with a confirmation.
+- A small celebration with confetti when a countdown reaches zero or a milestone is reached.
+- Notifications now carry the counter's title.
+- Long checklist lines wrap onto the next line.

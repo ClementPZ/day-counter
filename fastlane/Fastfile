@@ -3,14 +3,22 @@ default_platform(:ios)
 # No secret lives here. The Admin API key is read from the environment,
 # APP_STORE_CONNECT_API_KEY_KEY_ID, _ISSUER_ID and _KEY_FILEPATH, set by the
 # ship-ios-app skill from the Keychain and ~/.appstoreconnect.
+# The store version follows MARKETING_VERSION in project.yml, so a new version
+# needs no edit here.
+def store_version
+  File.read(File.expand_path("../project.yml", __dir__))[/MARKETING_VERSION:\s*"?([\d.]+)"?/, 1] ||
+    UI.user_error!("MARKETING_VERSION not found in project.yml")
+end
+
 platform :ios do
-  desc "Upload the store listing, screenshots and age rating. Never submits."
-  lane :listing do
+  desc "Upload the store listing, screenshots and age rating. Never submits. Pass skip_screenshots:true to keep the screenshots already on the store."
+  lane :listing do |options|
     app_store_connect_api_key
     deliver(
       app_identifier: "com.clementpz.days",
-      app_version: "1.0",
+      app_version: store_version,
       skip_binary_upload: true,
+      skip_screenshots: options[:skip_screenshots] == true,
       submit_for_review: false,
       run_precheck_before_submit: false,
       force: true,
@@ -87,7 +95,7 @@ platform :ios do
     end
   end
 
-  desc "Attach the latest processed build to version 1.0 and answer the content rights question."
+  desc "Attach the latest processed build to the edit version and answer the content rights question."
   lane :attach do
     app_store_connect_api_key
     app = Spaceship::ConnectAPI::App.find("com.clementpz.days")
@@ -99,12 +107,12 @@ platform :ios do
     UI.success("Build #{build.version} attached, content rights answered")
   end
 
-  desc "Submit version 1.0 for review. Release happens automatically after approval."
+  desc "Submit the edit version for review. Release happens automatically after approval."
   lane :submit do
     app_store_connect_api_key
     deliver(
       app_identifier: "com.clementpz.days",
-      app_version: "1.0",
+      app_version: store_version,
       skip_binary_upload: true,
       skip_screenshots: true,
       skip_metadata: true,
