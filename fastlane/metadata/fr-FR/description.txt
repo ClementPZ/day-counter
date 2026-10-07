@@ -11,8 +11,14 @@ Jours sans fumer, jours à deux, jours depuis le déménagement. Comptez aujourd
 PALIERS
 Fixez un palier tous les 7, 30, 100 ou 365 jours et recevez une notification discrète à 9 h quand vous l’atteignez.
 
+CÉLÉBRER
+Quand un compte à rebours atteint zéro ou qu’un palier arrive, ouvrez l’app et le moment a ses confettis.
+
 NOTES
 Chaque compteur peut garder sa propre liste à cocher, juste sous l’anneau. Liste de bagages, idées de cadeaux, ce qu’il reste à faire avant le jour J.
+
+ORGANISER
+Filtrez la liste par compte à rebours ou compte croissant, triez-la par date ou par nom, glissez un compteur pour l’épingler en haut.
 
 WIDGETS
 Un compteur sur l’écran d’accueil, un sur l’écran verrouillé. Choisissez le compteur que chaque widget affiche.

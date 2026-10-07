@@ -11,8 +11,14 @@ Days without smoking, days together, days since the move. Count today as day 1 o
 MILESTONES
 Set a milestone every 7, 30, 100 or 365 days and get a quiet notification at 9am when you reach it.
 
+CELEBRATE
+When a countdown reaches zero or a milestone arrives, open the app and the moment gets its confetti.
+
 NOTES
 Each counter can keep its own checklist right under the ring. Packing list, gift ideas, what to do before the day.
+
+ORGANIZE
+Filter the list by countdown or count up, sort it by date or by name, swipe a counter to pin it to the top.
 
 WIDGETS
 One counter on your home screen, one on your lock screen. Pick which counter each widget shows.
