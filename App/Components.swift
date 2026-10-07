@@ -141,6 +141,8 @@ struct SegmentedSwitcher<Option: Hashable>: View {
     let options: [Option]
     @Binding var selection: Option
     let label: (Option) -> String
+    /// Smaller where the labels are long, French "Compte à rebours" nearly touched its neighbour at 15.
+    var fontSize: CGFloat = 15
 
     var body: some View {
         HStack(spacing: 2) {
@@ -150,7 +152,7 @@ struct SegmentedSwitcher<Option: Hashable>: View {
                     withAnimation(.snappy(duration: 0.2)) { selection = option }
                 } label: {
                     Text(label(option))
-                        .font(.system(size: 15, weight: selected ? .medium : .regular))
+                        .font(.system(size: fontSize, weight: selected ? .medium : .regular))
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
                         .foregroundStyle(selected ? .white : Theme.muted)

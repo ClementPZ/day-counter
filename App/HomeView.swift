@@ -88,7 +88,7 @@ struct HomeView: View {
                     if store.counters.isEmpty {
                         EmptyState { sheet = .new }
                     } else {
-                        SegmentedSwitcher(options: HomeFilter.allCases, selection: $filter, label: \.label)
+                        SegmentedSwitcher(options: HomeFilter.allCases, selection: $filter, label: \.label, fontSize: 13)
                             .padding(.horizontal, 24)
                             .padding(.top, 16)
                         list
