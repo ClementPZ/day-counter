@@ -6,7 +6,10 @@ struct DetailView: View {
     @Environment(\.today) private var today
     @Environment(\.dismiss) private var dismiss
     @State private var editing: Counter?
-    @State private var confirmLeave = false
+    @State private var confirmRemove = false
+    @State private var sharing: SharePresentation?
+    @State private var preparingShare = false
+    @State private var shareError: String?
     @FocusState private var focusedLine: UUID?
 
     var body: some View {
@@ -18,9 +21,33 @@ struct DetailView: View {
         }
         .toolbar(.hidden, for: .navigationBar)
         .sheet(item: $editing) { EditSheet(counter: $0) }
-        .confirmationDialog("Leave this counter?", isPresented: $confirmLeave, titleVisibility: .visible) {
-            Button("Leave", role: .destructive) { store.delete(id: id) }
+        .sheet(item: $sharing) { presentation in
+            CloudSharingView(
+                presentation: presentation,
+                onSaved: { Task { await store.cloud.refresh() } },
+                onStopped: { store.cloud.stopSharing(id: presentation.id) })
+        }
+        .confirmationDialog(
+            store.counter(id: id)?.role == .guest ? "Leave this counter?" : "Delete this counter?",
+            isPresented: $confirmRemove, titleVisibility: .visible
+        ) {
+            Button(store.counter(id: id)?.role == .guest ? "Leave" : "Delete", role: .destructive) { store.delete(id: id) }
             Button("Cancel", role: .cancel) {}
+        } message: {
+            if store.counter(id: id)?.role == .owner { Text("Guests lose this counter too.") }
+        }
+        .alert("Share", isPresented: Binding(get: { shareError != nil }, set: { if !$0 { shareError = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(shareError ?? "")
+        }
+        .overlay {
+            if preparingShare {
+                ZStack {
+                    Color.black.opacity(0.35).ignoresSafeArea()
+                    ProgressView().tint(Theme.muted)
+                }
+            }
         }
         .onChange(of: focusedLine) { _, line in store.editingNoteID = line }
         .onChange(of: store.counter(id: id) == nil) { _, deleted in
@@ -43,13 +70,7 @@ struct DetailView: View {
                 IconButton(systemName: "chevron.left") { dismiss() }
                     .accessibilityLabel("Back")
             } trailing: {
-                if counter.role == .guest {
-                    IconButton(systemName: "rectangle.portrait.and.arrow.right") { confirmLeave = true }
-                        .accessibilityLabel("Leave")
-                } else {
-                    IconButton(systemName: "pencil") { editing = counter }
-                        .accessibilityLabel("Edit")
-                }
+                actionsMenu(counter)
             }
             ScrollView {
                 VStack(spacing: 0) {
@@ -89,6 +110,63 @@ struct DetailView: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
+        }
+    }
+
+    // MARK: Actions
+
+    /// Share and edit belong to the owner. Archive is personal, delete is a leave for a guest.
+    private func actionsMenu(_ counter: Counter) -> some View {
+        Menu {
+            if counter.role != .guest {
+                Button { share(counter) } label: {
+                    Label(shareTitle(counter), systemImage: "square.and.arrow.up")
+                }
+                Button { editing = counter } label: {
+                    Label("Edit", systemImage: "pencil")
+                }
+                Divider()
+            }
+            Button {
+                store.toggleArchive(id: id)
+                dismiss()
+            } label: {
+                Label(counter.archived ? "Unarchive" : "Archive",
+                      systemImage: counter.archived ? "tray.and.arrow.up" : "archivebox")
+            }
+            Divider()
+            Button(role: .destructive) { confirmRemove = true } label: {
+                Label(counter.role == .guest ? "Leave" : "Delete",
+                      systemImage: counter.role == .guest ? "rectangle.portrait.and.arrow.right" : "trash")
+            }
+        } label: {
+            IconGlyph(systemName: "ellipsis")
+                .rotationEffect(.degrees(90))
+        }
+        .accessibilityLabel("More")
+    }
+
+    private func shareTitle(_ counter: Counter) -> String {
+        counter.guestCount > 0
+            ? "\(String(localized: "Share")) · \(counter.guestCount) / \(CloudSync.guestLimit)"
+            : String(localized: "Share")
+    }
+
+    private func share(_ counter: Counter) {
+        shareError = nil
+        preparingShare = true
+        Task {
+            defer { preparingShare = false }
+            do {
+                let share = try await store.cloud.prepareShare(for: counter.id)
+                sharing = SharePresentation(
+                    id: counter.id, title: store.counter(id: counter.id)?.title ?? counter.title,
+                    share: share, container: store.cloud.container)
+            } catch CloudError.noAccount {
+                shareError = String(localized: "Sign in to iCloud in Settings to invite someone.")
+            } catch {
+                shareError = String(localized: "Could not reach iCloud. Try again.")
+            }
         }
     }
 

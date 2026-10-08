@@ -42,8 +42,10 @@ Examples: "Days before the holidays" (countdown), "Days without smoking"
   (Target date or Start date).
   Count up only: "Count today as day 1" toggle, and a milestone selector
   "Every X days", off by default.
-  Existing counters also get an "Invite someone" row, see Sharing.
-- **Detail**: large number in a ring, date line, progress line.
+- **Detail**: large number in a ring, date line, progress line. A vertical
+  three dots menu in the top bar holds Share and Edit, then Archive, then
+  Delete (Leave for a guest, who gets neither Share nor Edit), each with an
+  icon and a separator between the three groups.
   - Countdown: ring fills from creation to target, "Until <date>",
     "Started <date> · N% of the way".
   - Count up with milestone: ring fills toward the next multiple of X,
@@ -59,9 +61,9 @@ Examples: "Days before the holidays" (countdown), "Days without smoking"
 
 ## Sharing
 
-- "Invite someone" in the edit sheet of an existing counter opens Apple's
-  sharing sheet, an iCloud link, up to 5 guests, shown as "n / 5" then "Limit
-  reached". At 5 the link is switched off.
+- "Share" in the three dots menu of the detail screen opens Apple's sharing
+  sheet, an iCloud link, up to 5 guests, shown in the menu as "Share · n / 5".
+  At 5 the link is switched off.
 - Guests see the counter in their Home with a "Shared" tag, and tick, add, edit
   and delete checklist lines. They cannot edit the counter, share it or pin it
   for the owner. A guest leaves from the detail screen or by swiping left.

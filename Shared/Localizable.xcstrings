@@ -711,28 +711,6 @@
         }
       }
     },
-    "Invite someone" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inviter quelqu'un"
-          }
-        }
-      }
-    },
-    "Limit reached" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Limite atteinte"
-          }
-        }
-      }
-    },
     "Sign in to iCloud in Settings to invite someone." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -850,6 +828,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Archivés"
+          }
+        }
+      }
+    },
+    "Share" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager"
+          }
+        }
+      }
+    },
+    "More" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus"
           }
         }
       }
