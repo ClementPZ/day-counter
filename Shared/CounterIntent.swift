@@ -28,7 +28,8 @@ struct CounterQuery: EntityQuery {
     }
 
     func defaultResult() async -> CounterEntity? {
-        SharedStorage.load().first.map(CounterEntity.init)
+        let all = SharedStorage.load()
+        return (all.first { !$0.archived } ?? all.first).map(CounterEntity.init)
     }
 }
 

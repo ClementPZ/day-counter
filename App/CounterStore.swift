@@ -60,6 +60,14 @@ final class CounterStore {
         SharedStorage.save(counters)
     }
 
+    /// Archiving unpins, and reloads the widgets and notifications, which skip archived counters.
+    func toggleArchive(id: UUID) {
+        guard let i = counters.firstIndex(where: { $0.id == id }) else { return }
+        counters[i].archived.toggle()
+        if counters[i].archived { counters[i].pinned = false }
+        persist()
+    }
+
     func delete(id: UUID) {
         guard let counter = counter(id: id) else { return }
         counters.removeAll { $0.id == id }

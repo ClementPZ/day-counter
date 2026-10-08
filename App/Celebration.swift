@@ -18,7 +18,7 @@ enum CelebrationLedger {
         var due: [Celebration] = []
         let cal = Calendar.current
 
-        for counter in counters {
+        for counter in counters where !counter.archived {
             // The date is in the key, so editing it re-arms the moment.
             let stamp = Int(cal.startOfDay(for: counter.date).timeIntervalSince1970)
             let n = DayMath.days(counter, now: now)

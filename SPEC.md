@@ -33,7 +33,11 @@ Examples: "Days before the holidays" (countdown), "Days without smoking"
   above the list filters All (default), Countdown, Count up, a menu in the top
   bar sorts by nearest date, farthest date, recently added (default) or A to Z,
   both are remembered. Swipe right pins a card to the top, shown by a small
-  pin, swipe left deletes after a confirmation.
+  pin, swipe left deletes after a confirmation, or archives with no
+  confirmation. An archived counter drops below a light line and a small
+  "Archived" mention, dimmed, and swipe right unarchives it. It is kept on
+  this phone like the pin, silent (no notification, no celebration), skipped
+  as the widget's default counter, and still pickable in the widget settings.
 - **New / Edit sheet**: title, mode (Countdown / Count up), date wheel
   (Target date or Start date).
   Count up only: "Count today as day 1" toggle, and a milestone selector

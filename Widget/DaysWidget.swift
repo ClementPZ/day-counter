@@ -31,13 +31,13 @@ struct Provider: AppIntentTimelineProvider {
         return Timeline(entries: entries, policy: .atEnd)
     }
 
-    /// The configured counter, or the first one when none is set or it was deleted.
+    /// The configured counter, or the first one that is not archived when none is set or it was deleted.
     private func resolve(_ configuration: SelectCounterIntent) -> Counter? {
         let all = SharedStorage.load()
         if let id = configuration.counter?.id, let match = all.first(where: { $0.id == id }) {
             return match
         }
-        return all.first
+        return all.first { !$0.archived } ?? all.first
     }
 }
 

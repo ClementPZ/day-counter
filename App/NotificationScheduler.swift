@@ -25,7 +25,7 @@ enum NotificationScheduler {
         center.removeAllPendingNotificationRequests()
         var requests: [(Date, UNNotificationRequest)] = []
 
-        for counter in counters {
+        for counter in counters where !counter.archived {
             switch counter.mode {
             case .countdown:
                 guard let fire = atHour(counter.date), fire > now else { continue }

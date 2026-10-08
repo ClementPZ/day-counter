@@ -171,32 +171,13 @@ struct HomeView: View {
                 .padding(.top, 64)
             Spacer()
         } else {
+            let active = items.filter { !$0.archived }
+            let archived = items.filter(\.archived)
             List {
-                ForEach(items) { counter in
-                    Button { path.append(counter.id) } label: { CounterCard(counter: counter) }
-                        .buttonStyle(.plain)
-                        .listRowInsets(EdgeInsets(top: 6, leading: 24, bottom: 6, trailing: 24))
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
-                        .swipeActions(edge: .leading) {
-                            Button {
-                                withAnimation(.snappy) { store.togglePin(id: counter.id) }
-                            } label: {
-                                counter.pinned
-                                    ? Label("Unpin", systemImage: "pin.slash")
-                                    : Label("Pin", systemImage: "pin")
-                            }
-                            .tint(Theme.ringStart)
-                        }
-                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                            Button(counter.role == .guest ? "Leave" : "Delete", systemImage: counter.role == .guest ? "rectangle.portrait.and.arrow.right" : "trash", role: .destructive) { pendingDelete = counter }
-                        }
-                        .contextMenu {
-                            if counter.role != .guest {
-                                Button("Edit", systemImage: "pencil") { sheet = .edit(counter) }
-                            }
-                            Button(counter.role == .guest ? "Leave" : "Delete", systemImage: counter.role == .guest ? "rectangle.portrait.and.arrow.right" : "trash", role: .destructive) { pendingDelete = counter }
-                        }
+                ForEach(active) { row($0) }
+                if !archived.isEmpty {
+                    archiveDivider
+                    ForEach(archived) { row($0) }
                 }
             }
             .listStyle(.plain)
@@ -205,6 +186,70 @@ struct HomeView: View {
             .contentMargins(.top, 10, for: .scrollContent)
             .contentMargins(.bottom, 18, for: .scrollContent)
         }
+    }
+}
+
+extension HomeView {
+    /// A light line and a small mention, between the counters in play and the archived ones.
+    private var archiveDivider: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Rectangle().fill(Theme.hairline).frame(height: 1)
+            Caption("Archived", size: 11, tracking: 0.14)
+        }
+        .padding(.top, 14)
+        .listRowInsets(EdgeInsets(top: 6, leading: 24, bottom: 6, trailing: 24))
+        .listRowSeparator(.hidden)
+        .listRowBackground(Color.clear)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private func row(_ counter: Counter) -> some View {
+        Button { path.append(counter.id) } label: { CounterCard(counter: counter) }
+            .buttonStyle(.plain)
+            .listRowInsets(EdgeInsets(top: 6, leading: 24, bottom: 6, trailing: 24))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+            .swipeActions(edge: .leading) {
+                if !counter.archived {
+                    Button {
+                        withAnimation(.snappy) { store.togglePin(id: counter.id) }
+                    } label: {
+                        counter.pinned
+                            ? Label("Unpin", systemImage: "pin.slash")
+                            : Label("Pin", systemImage: "pin")
+                    }
+                    .tint(Theme.ringStart)
+                } else {
+                    Button {
+                        withAnimation(.snappy) { store.toggleArchive(id: counter.id) }
+                    } label: {
+                        Label("Unarchive", systemImage: "tray.and.arrow.up")
+                    }
+                    .tint(Theme.ringStart)
+                }
+            }
+            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                Button(counter.role == .guest ? "Leave" : "Delete", systemImage: counter.role == .guest ? "rectangle.portrait.and.arrow.right" : "trash", role: .destructive) { pendingDelete = counter }
+                if !counter.archived {
+                    Button {
+                        withAnimation(.snappy) { store.toggleArchive(id: counter.id) }
+                    } label: {
+                        Label("Archive", systemImage: "archivebox")
+                    }
+                    .tint(Theme.muted)
+                }
+            }
+            .contextMenu {
+                if counter.role != .guest {
+                    Button("Edit", systemImage: "pencil") { sheet = .edit(counter) }
+                }
+                Button(counter.archived ? "Unarchive" : "Archive",
+                       systemImage: counter.archived ? "tray.and.arrow.up" : "archivebox") {
+                    withAnimation(.snappy) { store.toggleArchive(id: counter.id) }
+                }
+                Button(counter.role == .guest ? "Leave" : "Delete", systemImage: counter.role == .guest ? "rectangle.portrait.and.arrow.right" : "trash", role: .destructive) { pendingDelete = counter }
+            }
     }
 }
 
@@ -253,7 +298,7 @@ struct CounterCard: View {
                     .accessibilityLabel("Pinned")
             }
         }
-        .opacity(hasPassed ? 0.8 : 1)
+        .opacity(counter.archived ? 0.5 : hasPassed ? 0.8 : 1)
         .accessibilityElement(children: .combine)
     }
 

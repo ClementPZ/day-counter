@@ -47,13 +47,15 @@ struct Counter: Codable, Identifiable, Hashable {
     var notes: [NoteLine] = []
     /// Kept at the top of the Home list, whatever the sort.
     var pinned: Bool = false
+    /// Out of the way, at the bottom of Home, silent. Kept on this phone, like the pin.
+    var archived: Bool = false
     var role: ShareRole = .local
     /// Owner only: people invited or joined, shown as "n / 5".
     var guestCount: Int = 0
 
     init(id: UUID = UUID(), title: String, date: Date, mode: CounterMode,
          countTodayAsDayOne: Bool = false, milestoneEvery: Int? = nil, createdAt: Date = Date(),
-         notes: [NoteLine] = [], pinned: Bool = false,
+         notes: [NoteLine] = [], pinned: Bool = false, archived: Bool = false,
          role: ShareRole = .local, guestCount: Int = 0) {
         self.id = id
         self.title = title
@@ -64,6 +66,7 @@ struct Counter: Codable, Identifiable, Hashable {
         self.createdAt = createdAt
         self.notes = notes
         self.pinned = pinned
+        self.archived = archived
         self.role = role
         self.guestCount = guestCount
     }
@@ -80,6 +83,7 @@ struct Counter: Codable, Identifiable, Hashable {
         createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt) ?? date
         notes = try c.decodeIfPresent([NoteLine].self, forKey: .notes) ?? []
         pinned = try c.decodeIfPresent(Bool.self, forKey: .pinned) ?? false
+        archived = try c.decodeIfPresent(Bool.self, forKey: .archived) ?? false
         role = try c.decodeIfPresent(ShareRole.self, forKey: .role) ?? .local
         guestCount = try c.decodeIfPresent(Int.self, forKey: .guestCount) ?? 0
     }
