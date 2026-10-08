@@ -1,3 +1,4 @@
+import CloudKit
 import SwiftUI
 
 struct DetailView: View {
@@ -120,7 +121,12 @@ struct DetailView: View {
         Menu {
             if counter.role != .guest {
                 Button { share(counter) } label: {
-                    Label(shareTitle(counter), systemImage: "square.and.arrow.up")
+                    Label("Share", systemImage: "square.and.arrow.up")
+                }
+                if counter.role == .owner {
+                    Button { manageGuests(counter) } label: {
+                        Label(guestsTitle(counter), systemImage: "person.2")
+                    }
                 }
                 Button { editing = counter } label: {
                     Label("Edit", systemImage: "pencil")
@@ -146,24 +152,46 @@ struct DetailView: View {
         .accessibilityLabel("More")
     }
 
-    private func shareTitle(_ counter: Counter) -> String {
+    private func guestsTitle(_ counter: Counter) -> String {
         counter.guestCount > 0
-            ? "\(String(localized: "Share")) · \(counter.guestCount) / \(CloudSync.guestLimit)"
-            : String(localized: "Share")
+            ? "\(String(localized: "Guests")) · \(counter.guestCount) / \(CloudSync.guestLimit)"
+            : String(localized: "Guests")
     }
 
+    /// The link goes out through the standard share sheet, in a message that names the counter and the app.
     private func share(_ counter: Counter) {
+        prepareShare(counter) { share in
+            guard let url = share.url else {
+                shareError = String(localized: "Could not reach iCloud. Try again.")
+                return
+            }
+            let title = store.counter(id: counter.id)?.title ?? counter.title
+            let invitation = String(localized: "Join “\(title)” on Days")
+            let getApp = String(localized: "Get the app")
+            ActivityPresenter.present(["\(invitation)\n\(url.absoluteString)\n\n\(getApp)\n\(CloudSync.appStoreURL.absoluteString)"])
+        }
+    }
+
+    /// Apple's own guest list: see who joined, remove someone, stop sharing.
+    private func manageGuests(_ counter: Counter) {
+        prepareShare(counter) { share in
+            sharing = SharePresentation(
+                id: counter.id, title: store.counter(id: counter.id)?.title ?? counter.title,
+                share: share, container: store.cloud.container)
+        }
+    }
+
+    private func prepareShare(_ counter: Counter, then present: @escaping (CKShare) -> Void) {
         shareError = nil
         preparingShare = true
         Task {
             defer { preparingShare = false }
             do {
-                let share = try await store.cloud.prepareShare(for: counter.id)
-                sharing = SharePresentation(
-                    id: counter.id, title: store.counter(id: counter.id)?.title ?? counter.title,
-                    share: share, container: store.cloud.container)
+                present(try await store.cloud.prepareShare(for: counter.id))
             } catch CloudError.noAccount {
                 shareError = String(localized: "Sign in to iCloud in Settings to invite someone.")
+            } catch CloudError.limitReached {
+                shareError = String(localized: "This counter already has \(CloudSync.guestLimit) guests.")
             } catch {
                 shareError = String(localized: "Could not reach iCloud. Try again.")
             }

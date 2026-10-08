@@ -15,9 +15,10 @@ counter itself, shares it or deletes it. Ships on the next build, 1.3 build 7.
   a guest it means leaving.
 - One record per checklist line, so two people ticking different lines never
   overwrite each other. The counter is one record.
-- Invite by link, `publicPermission` read and write, through Apple's own
-  sharing sheet (`UICloudSharingController`), which also lists guests and
-  removes them.
+- Invite by link, `publicPermission` read and write. The link goes out through
+  the standard iOS share sheet (`UIActivityViewController`) in a message with
+  the App Store link. Apple's `UICloudSharingController` stays only for the
+  guest list, remove someone and stop sharing.
 - Guests are limited to the checklist by the app, not by CloudKit: CloudKit
   grants write on the whole share, never per field.
 - `pinned`, role and guest count stay local, a guest pinning never pins for
@@ -66,8 +67,8 @@ counter itself, shares it or deletes it. Ships on the next build, 1.3 build 7.
   harness.
 - Not verified, needs real devices: the whole CloudKit exchange, the sharing
   sheet, accepting a link (cold and warm), the guest limit, leaving, owner delete.
-- Known limit: when the 5th guest joins the link is switched off and stays off
-  until the owner turns "Anyone with the link" back on in the sharing sheet.
+- At 5 guests the link is switched off. Share then says the counter is full,
+  and once a guest leaves Share switches the link back on.
 - If a step of the exchange fails on devices, `App/CloudSync.swift` logs under the
   `com.clementpz.days` subsystem, category `cloud`.
 

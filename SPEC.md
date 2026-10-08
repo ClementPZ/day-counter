@@ -44,7 +44,7 @@ Examples: "Days before the holidays" (countdown), "Days without smoking"
   "Every X days", off by default.
 - **Detail**: large number in a ring, date line, progress line. A vertical
   three dots menu in the top bar holds Share and Edit, then Archive, then
-  Delete (Leave for a guest, who gets neither Share nor Edit), each with an
+  Delete (Leave for a guest, who gets none of Share, Guests and Edit), each with an
   icon and a separator between the three groups.
   - Countdown: ring fills from creation to target, "Until <date>",
     "Started <date> · N% of the way".
@@ -61,9 +61,12 @@ Examples: "Days before the holidays" (countdown), "Days without smoking"
 
 ## Sharing
 
-- "Share" in the three dots menu of the detail screen opens Apple's sharing
-  sheet, an iCloud link, up to 5 guests, shown in the menu as "Share · n / 5".
-  At 5 the link is switched off.
+- "Share" in the three dots menu of the detail screen opens the standard iOS
+  share sheet with a message naming the counter, the iCloud link that joins it
+  and the App Store link. Up to 5 guests. "Guests · n / 5", for an owner
+  only, opens Apple's guest list: see who joined, remove someone, stop
+  sharing. At 5 the link is switched off, Share then says the counter is full,
+  and when a guest leaves Share opens the link again.
 - Guests see the counter in their Home with a "Shared" tag, and tick, add, edit
   and delete checklist lines. They cannot edit the counter, share it or pin it
   for the owner. A guest leaves from the detail screen or by swiping left.

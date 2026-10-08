@@ -23,6 +23,7 @@ struct RemoteNote {
 enum CloudError: Error {
     case noAccount
     case failed
+    case limitReached
 }
 
 /// What survives a relaunch: the engines' own state and the server's version stamp of each record.
@@ -41,6 +42,7 @@ private struct CloudState: Codable {
 final class CloudSync: CKSyncEngineDelegate {
     static let containerID = "iCloud.com.clementpz.days"
     static let guestLimit = 5
+    static let appStoreURL = URL(string: "https://apps.apple.com/app/id6816046229")!
     private nonisolated static let zonePrefix = "counter-"
     private nonisolated static let counterType = "Counter"
     private nonisolated static let noteType = "Note"
@@ -114,7 +116,7 @@ final class CloudSync: CKSyncEngineDelegate {
 
             let database = container.privateCloudDatabase
             let shareID = CKRecord.ID(recordName: CKRecordNameZoneWideShare, zoneID: zoneID)
-            let share: CKShare
+            var share: CKShare
             if let existing = try? await database.record(for: shareID) as? CKShare {
                 share = existing
             } else {
@@ -128,6 +130,16 @@ final class CloudSync: CKSyncEngineDelegate {
             shareFound = true
             remember(share)
             applyOwnerShare(share, counterID: id)
+            let guests = share.participants.filter { $0.role != .owner && $0.acceptanceStatus != .removed }.count
+            if guests >= Self.guestLimit { throw CloudError.limitReached }
+            // The link was switched off at the limit, a guest has left since: open it again.
+            if share.publicPermission == .none {
+                share.publicPermission = .readWrite
+                let results = try await database.modifyRecords(saving: [share], deleting: [])
+                guard let saved = try results.saveResults[share.recordID]?.get() as? CKShare else { throw CloudError.failed }
+                share = saved
+                remember(share)
+            }
             return share
         } catch {
             if !shareFound { stopSharing(id: id) }

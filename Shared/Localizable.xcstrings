@@ -853,6 +853,50 @@
           }
         }
       }
+    },
+    "Guests" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invités"
+          }
+        }
+      }
+    },
+    "Get the app" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargez l’app"
+          }
+        }
+      }
+    },
+    "Join “%@” on Days" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rejoignez « %@ » sur Days"
+          }
+        }
+      }
+    },
+    "This counter already has %lld guests." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce compteur a déjà %lld invités."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
