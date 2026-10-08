@@ -107,15 +107,19 @@ struct HomeView: View {
             }
         }
         .confirmationDialog(
-            "Delete this counter?",
+            pendingDelete?.role == .guest ? "Leave this counter?" : "Delete this counter?",
             isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
             titleVisibility: .visible,
             presenting: pendingDelete
         ) { counter in
-            Button("Delete", role: .destructive) { store.delete(id: counter.id) }
+            Button(counter.role == .guest ? "Leave" : "Delete", role: .destructive) { store.delete(id: counter.id) }
             Button("Cancel", role: .cancel) {}
         } message: { counter in
-            Text(verbatim: counter.title)
+            if counter.role == .owner {
+                Text("Guests lose this counter too.")
+            } else {
+                Text(verbatim: counter.title)
+            }
         }
         .overlay {
             if let current = celebrations.first {
@@ -185,11 +189,13 @@ struct HomeView: View {
                             .tint(Theme.ringStart)
                         }
                         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                            Button("Delete", systemImage: "trash", role: .destructive) { pendingDelete = counter }
+                            Button(counter.role == .guest ? "Leave" : "Delete", systemImage: counter.role == .guest ? "rectangle.portrait.and.arrow.right" : "trash", role: .destructive) { pendingDelete = counter }
                         }
                         .contextMenu {
-                            Button("Edit", systemImage: "pencil") { sheet = .edit(counter) }
-                            Button("Delete", systemImage: "trash", role: .destructive) { pendingDelete = counter }
+                            if counter.role != .guest {
+                                Button("Edit", systemImage: "pencil") { sheet = .edit(counter) }
+                            }
+                            Button(counter.role == .guest ? "Leave" : "Delete", systemImage: counter.role == .guest ? "rectangle.portrait.and.arrow.right" : "trash", role: .destructive) { pendingDelete = counter }
                         }
                 }
             }
@@ -215,7 +221,8 @@ struct CounterCard: View {
                     .foregroundStyle(.white)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
-                Caption(counter.mode.label, size: 11, tracking: 0.14)
+                Caption(counter.role == .local ? counter.mode.label : "\(counter.mode.label) · \(String(localized: "Shared"))",
+                        size: 11, tracking: 0.14)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
             VStack(alignment: .trailing, spacing: 4) {

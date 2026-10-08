@@ -6,6 +6,7 @@ struct DetailView: View {
     @Environment(\.today) private var today
     @Environment(\.dismiss) private var dismiss
     @State private var editing: Counter?
+    @State private var confirmLeave = false
     @FocusState private var focusedLine: UUID?
 
     var body: some View {
@@ -17,6 +18,11 @@ struct DetailView: View {
         }
         .toolbar(.hidden, for: .navigationBar)
         .sheet(item: $editing) { EditSheet(counter: $0) }
+        .confirmationDialog("Leave this counter?", isPresented: $confirmLeave, titleVisibility: .visible) {
+            Button("Leave", role: .destructive) { store.delete(id: id) }
+            Button("Cancel", role: .cancel) {}
+        }
+        .onChange(of: focusedLine) { _, line in store.editingNoteID = line }
         .onChange(of: store.counter(id: id) == nil) { _, deleted in
             if deleted { dismiss() }
         }
@@ -37,8 +43,13 @@ struct DetailView: View {
                 IconButton(systemName: "chevron.left") { dismiss() }
                     .accessibilityLabel("Back")
             } trailing: {
-                IconButton(systemName: "pencil") { editing = counter }
-                    .accessibilityLabel("Edit")
+                if counter.role == .guest {
+                    IconButton(systemName: "rectangle.portrait.and.arrow.right") { confirmLeave = true }
+                        .accessibilityLabel("Leave")
+                } else {
+                    IconButton(systemName: "pencil") { editing = counter }
+                        .accessibilityLabel("Edit")
+                }
             }
             ScrollView {
                 VStack(spacing: 0) {

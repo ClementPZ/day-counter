@@ -38,11 +38,19 @@ targets:
           - CFBundleURLName: com.clementpz.days
             CFBundleURLSchemes:
               - days
+        CKSharingSupported: true
+        UIBackgroundModes:
+          - remote-notification
     entitlements:
       path: App/Days.entitlements
       properties:
         com.apple.security.application-groups:
           - group.com.clementpz.days
+        com.apple.developer.icloud-container-identifiers:
+          - iCloud.com.clementpz.days
+        com.apple.developer.icloud-services:
+          - CloudKit
+        aps-environment: development
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.clementpz.days

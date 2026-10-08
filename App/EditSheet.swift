@@ -13,6 +13,9 @@ struct EditSheet: View {
     @State private var countTodayAsDayOne: Bool
     @State private var milestoneEvery: Int?
     @State private var confirmDelete = false
+    @State private var inviting = false
+    @State private var inviteError: String?
+    @State private var sharing: SharePresentation?
 
     init(counter: Counter?) {
         original = counter
@@ -60,6 +63,7 @@ struct EditSheet: View {
                             milestonePicker
                         }
                     }
+                    if let original { inviteRow(original.id) }
                 }
                 .padding(.horizontal, 24)
                 .padding(.top, 8)
@@ -78,6 +82,16 @@ struct EditSheet: View {
                 if let original { store.delete(id: original.id) }
                 dismiss()
             }
+        } message: {
+            if let original, store.counter(id: original.id)?.role == .owner {
+                Text("Guests lose this counter too.")
+            }
+        }
+        .sheet(item: $sharing) { presentation in
+            CloudSharingView(
+                presentation: presentation,
+                onSaved: { Task { await store.cloud.refresh() } },
+                onStopped: { store.cloud.stopSharing(id: presentation.id) })
         }
     }
 
@@ -94,6 +108,65 @@ struct EditSheet: View {
         }
         .padding(.horizontal, 24)
         .padding(.top, 20)
+    }
+
+    private func inviteRow(_ id: UUID) -> some View {
+        let count = store.counter(id: id)?.guestCount ?? 0
+        return VStack(alignment: .leading, spacing: 8) {
+            Button { invite(id) } label: {
+                HStack {
+                    Text("Invite someone")
+                        .font(.system(size: 17))
+                        .foregroundStyle(.white)
+                    Spacer()
+                    if inviting {
+                        ProgressView().tint(Theme.muted)
+                    } else {
+                        if count >= CloudSync.guestLimit {
+                            Text("Limit reached")
+                                .font(.system(size: 15))
+                                .foregroundStyle(Theme.muted)
+                        } else if count > 0 {
+                            Text("\(count) / \(CloudSync.guestLimit)")
+                                .font(.system(size: 15))
+                                .foregroundStyle(Theme.muted)
+                        }
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundStyle(Theme.muted)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .frame(height: 56)
+                .fieldBackground()
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(inviting)
+            if let inviteError {
+                Text(inviteError)
+                    .font(.system(size: 13))
+                    .foregroundStyle(Theme.muted)
+            }
+        }
+    }
+
+    private func invite(_ id: UUID) {
+        inviteError = nil
+        inviting = true
+        Task {
+            defer { inviting = false }
+            do {
+                let share = try await store.cloud.prepareShare(for: id)
+                sharing = SharePresentation(
+                    id: id, title: store.counter(id: id)?.title ?? trimmedTitle,
+                    share: share, container: store.cloud.container)
+            } catch CloudError.noAccount {
+                inviteError = String(localized: "Sign in to iCloud in Settings to invite someone.")
+            } catch {
+                inviteError = String(localized: "Could not reach iCloud. Try again.")
+            }
+        }
     }
 
     private var milestonePicker: some View {
@@ -146,7 +219,9 @@ struct EditSheet: View {
 
     private func save() {
         let isNew = original == nil
-        var counter = original ?? Counter(title: trimmedTitle, date: date, mode: mode)
+        // The stored copy, not the one this sheet opened with: sharing may have started since.
+        var counter = original.flatMap { store.counter(id: $0.id) } ?? original
+            ?? Counter(title: trimmedTitle, date: date, mode: mode)
         counter.title = trimmedTitle
         counter.mode = mode
         counter.date = Calendar.current.startOfDay(for: date)

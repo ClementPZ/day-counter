@@ -12,11 +12,22 @@ enum CounterMode: String, Codable, CaseIterable {
     }
 }
 
+/// How a counter relates to iCloud sharing. `local` never leaves the phone.
+enum ShareRole: String, Codable {
+    case local
+    /// Shared with guests from this account.
+    case owner
+    /// Someone else's counter, shared with this account.
+    case guest
+}
+
 /// One line of a counter's checklist.
 struct NoteLine: Codable, Identifiable, Hashable {
     var id: UUID = UUID()
     var text: String
     var done: Bool = false
+    /// Position among the lines of a shared counter, nil while the counter is local.
+    var order: Double? = nil
 }
 
 /// One counter. Stores a date, never a number: the number is computed at display time.
@@ -36,10 +47,14 @@ struct Counter: Codable, Identifiable, Hashable {
     var notes: [NoteLine] = []
     /// Kept at the top of the Home list, whatever the sort.
     var pinned: Bool = false
+    var role: ShareRole = .local
+    /// Owner only: people invited or joined, shown as "n / 5".
+    var guestCount: Int = 0
 
     init(id: UUID = UUID(), title: String, date: Date, mode: CounterMode,
          countTodayAsDayOne: Bool = false, milestoneEvery: Int? = nil, createdAt: Date = Date(),
-         notes: [NoteLine] = [], pinned: Bool = false) {
+         notes: [NoteLine] = [], pinned: Bool = false,
+         role: ShareRole = .local, guestCount: Int = 0) {
         self.id = id
         self.title = title
         self.date = date
@@ -49,6 +64,8 @@ struct Counter: Codable, Identifiable, Hashable {
         self.createdAt = createdAt
         self.notes = notes
         self.pinned = pinned
+        self.role = role
+        self.guestCount = guestCount
     }
 
     // Tolerant decoding, so a field added later never wipes stored counters.
@@ -63,6 +80,8 @@ struct Counter: Codable, Identifiable, Hashable {
         createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt) ?? date
         notes = try c.decodeIfPresent([NoteLine].self, forKey: .notes) ?? []
         pinned = try c.decodeIfPresent(Bool.self, forKey: .pinned) ?? false
+        role = try c.decodeIfPresent(ShareRole.self, forKey: .role) ?? .local
+        guestCount = try c.decodeIfPresent(Int.self, forKey: .guestCount) ?? 0
     }
 }
 
