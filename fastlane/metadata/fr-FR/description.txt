@@ -23,5 +23,8 @@ Filtrez la liste par compte à rebours ou compte croissant, triez-la par date ou
 WIDGETS
 Un compteur sur l’écran d’accueil, un sur l’écran verrouillé. Choisissez le compteur que chaque widget affiche.
 
+PARTAGER
+Invitez jusqu’à cinq personnes sur un compteur grâce à iCloud. Elles le voient et cochent la liste avec vous. Vous seul modifiez le compteur.
+
 SIMPLE, VOLONTAIREMENT
-Pas de compte, pas de publicité. Vos compteurs restent sur votre téléphone. Sombre, calme, un chiffre à la fois.
+Pas de compte, pas de publicité. Vos compteurs restent sur votre téléphone, sauf si vous en partagez un. Sombre, calme, un chiffre à la fois.

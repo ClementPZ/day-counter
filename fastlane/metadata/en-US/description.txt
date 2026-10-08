@@ -23,5 +23,8 @@ Filter the list by countdown or count up, sort it by date or by name, swipe a co
 WIDGETS
 One counter on your home screen, one on your lock screen. Pick which counter each widget shows.
 
+SHARE
+Invite up to five people to a counter through iCloud. They see it and tick off the checklist with you. Only you can change the counter.
+
 SIMPLE ON PURPOSE
-No account, no ads. Your counters stay on your phone. Dark, calm, one number at a time.
+No account, no ads. Your counters stay on your phone unless you share one. Dark, calm, one number at a time.

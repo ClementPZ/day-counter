@@ -55,6 +55,22 @@ counter itself, shares it or deletes it. Ships on the next build, 1.3 build 7.
 | App Store review cannot test sharing | Review note says iCloud is needed, the app works fully without it |
 | Privacy answers and policy | App Privacy stays "no data collected", data lives in iCloud, not with us. Add one sentence to the privacy page |
 
+## Status, 8 Oct 2026
+
+- Done: model, sync layer (`App/CloudSync.swift`), store hooks, invite row, Shared
+  tag, guest leave, link inbox, French strings, store text, review notes,
+  version 1.3 build 7, privacy page edit (portfoliomai2026, not deployed).
+- Verified: zero warnings build, signed Release archive and App Store export hold
+  the container (Production) and push, invite row and signed out message on the
+  simulator, old data still loads, store merge and record mapping on a scratch
+  harness.
+- Not verified, needs real devices: the whole CloudKit exchange, the sharing
+  sheet, accepting a link (cold and warm), the guest limit, leaving, owner delete.
+- Known limit: when the 5th guest joins the link is switched off and stays off
+  until the owner turns "Anyone with the link" back on in the sharing sheet.
+- If a step of the exchange fails on devices, `App/CloudSync.swift` logs under the
+  `com.clementpz.days` subsystem, category `cloud`.
+
 ## Gates before submit
 
 1. Build clean, zero warnings. Entitlements verified on the archive.

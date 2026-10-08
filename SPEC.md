@@ -38,6 +38,7 @@ Examples: "Days before the holidays" (countdown), "Days without smoking"
   (Target date or Start date).
   Count up only: "Count today as day 1" toggle, and a milestone selector
   "Every X days", off by default.
+  Existing counters also get an "Invite someone" row, see Sharing.
 - **Detail**: large number in a ring, date line, progress line.
   - Countdown: ring fills from creation to target, "Until <date>",
     "Started <date> · N% of the way".
@@ -49,12 +50,26 @@ Examples: "Days before the holidays" (countdown), "Days without smoking"
   widget, reached by scrolling. One line is always present, ready to type
   into, placeholder "Your checklist". Tap the plus to add another, tap a line
   to type in it directly, tap its box to tick it, long press a line for
-  Delete. No mode choice, no free text, no reordering, no sub lists, no sync.
+  Delete. No mode choice, no free text, no reordering, no sub lists. A private counter
+  never syncs, a shared one does, see Sharing.
+
+## Sharing
+
+- "Invite someone" in the edit sheet of an existing counter opens Apple's
+  sharing sheet, an iCloud link, up to 5 guests, shown as "n / 5" then "Limit
+  reached". At 5 the link is switched off.
+- Guests see the counter in their Home with a "Shared" tag, and tick, add, edit
+  and delete checklist lines. They cannot edit the counter, share it or pin it
+  for the owner. A guest leaves from the detail screen or by swiping left.
+- The owner removes a guest or stops sharing from the sharing sheet. Deleting a
+  shared counter deletes it for everyone, the dialog says so.
+- Widgets and notifications work the same for a shared counter.
+- Without an iCloud account the row asks to sign in, nothing else changes.
+- Mechanism, limits and gates in [SHARING.md](SHARING.md).
 
 ## Widgets
 
-- Home screen, `systemSmall` (2x2 icons): ring and number, title optional
-  per counter.
+- Home screen, `systemSmall` (2x2 icons): ring, number and title.
 - Lock screen, `accessoryCircular`: ring and number.
 
 ## Notifications
