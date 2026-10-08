@@ -10,7 +10,6 @@ struct EditSheet: View {
     @State private var title: String
     @State private var mode: CounterMode
     @State private var date: Date
-    @State private var showTitle: Bool
     @State private var countTodayAsDayOne: Bool
     @State private var milestoneEvery: Int?
     @State private var confirmDelete = false
@@ -20,7 +19,6 @@ struct EditSheet: View {
         _title = State(initialValue: counter?.title ?? "")
         _mode = State(initialValue: counter?.mode ?? .countdown)
         _date = State(initialValue: counter?.date ?? Calendar.current.startOfDay(for: .now))
-        _showTitle = State(initialValue: counter?.showTitle ?? true)
         _countTodayAsDayOne = State(initialValue: counter?.countTodayAsDayOne ?? false)
         _milestoneEvery = State(initialValue: counter?.milestoneEvery)
     }
@@ -62,7 +60,6 @@ struct EditSheet: View {
                             milestonePicker
                         }
                     }
-                    ToggleRow(label: "Show title on widget", isOn: $showTitle)
                 }
                 .padding(.horizontal, 24)
                 .padding(.top, 8)
@@ -153,7 +150,6 @@ struct EditSheet: View {
         counter.title = trimmedTitle
         counter.mode = mode
         counter.date = Calendar.current.startOfDay(for: date)
-        counter.showTitle = showTitle
         counter.countTodayAsDayOne = mode == .countUp && countTodayAsDayOne
         counter.milestoneEvery = mode == .countUp ? milestoneEvery : nil
         store.upsert(counter)

@@ -63,17 +63,12 @@ struct DaysWidgetView: View {
         let n = DayMath.days(counter, now: entry.date)
         let progress = DayMath.progress(counter, now: entry.date)
         return GeometryReader { geo in
-            if counter.showTitle {
-                let ring = max(0, geo.size.height - 22)
-                VStack(alignment: .leading, spacing: 8) {
-                    Caption(counter.title, size: 10, tracking: 0.16)
-                        .minimumScaleFactor(0.75)
-                    ringNumber(n, progress: progress, side: ring, ratio: 0.41)
-                        .frame(maxWidth: .infinity)
-                }
-            } else {
-                ringNumber(n, progress: progress, side: min(geo.size.width, geo.size.height), ratio: 0.476)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            let ring = max(0, geo.size.height - 22)
+            VStack(alignment: .leading, spacing: 8) {
+                Caption(counter.title, size: 10, tracking: 0.16)
+                    .minimumScaleFactor(0.75)
+                ringNumber(n, progress: progress, side: ring, ratio: 0.41)
+                    .frame(maxWidth: .infinity)
             }
         }
         .containerBackground(for: .widget) {

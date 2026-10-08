@@ -35,7 +35,7 @@ Examples: "Days before the holidays" (countdown), "Days without smoking"
   both are remembered. Swipe right pins a card to the top, shown by a small
   pin, swipe left deletes after a confirmation.
 - **New / Edit sheet**: title, mode (Countdown / Count up), date wheel
-  (Target date or Start date), "Show title on widget" toggle.
+  (Target date or Start date).
   Count up only: "Count today as day 1" toggle, and a milestone selector
   "Every X days", off by default.
 - **Detail**: large number in a ring, date line, progress line.
