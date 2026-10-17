@@ -67,7 +67,7 @@ struct DaysWidgetView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Caption(counter.title, size: 10, tracking: 0.16)
                     .minimumScaleFactor(0.75)
-                ringNumber(n, progress: progress, side: ring, ratio: 0.41)
+                ringNumber(n, sun: DayMath.showsSun(counter, now: entry.date), progress: progress, side: ring, ratio: 0.41)
                     .frame(maxWidth: .infinity)
             }
         }
@@ -76,16 +76,21 @@ struct DaysWidgetView: View {
         }
     }
 
-    private func ringNumber(_ n: Int, progress: Double?, side: CGFloat, ratio: CGFloat) -> some View {
+    private func ringNumber(_ n: Int, sun: Bool, progress: Double?, side: CGFloat, ratio: CGFloat) -> some View {
         ZStack {
             Ring(progress: progress, lineWidth: 3, dotSize: 6)
-            Text("\(n)")
-                .font(Theme.numeral(side * ratio))
-                .tracking(-side * ratio * 0.03)
-                .foregroundStyle(.white)
-                .lineLimit(1)
-                .minimumScaleFactor(0.4)
-                .padding(.horizontal, side * 0.14)
+            if sun {
+                Text(verbatim: "☀️")
+                    .font(.system(size: side * ratio * 0.7))
+            } else {
+                Text("\(n)")
+                    .font(Theme.numeral(side * ratio))
+                    .tracking(-side * ratio * 0.03)
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
+                    .padding(.horizontal, side * 0.14)
+            }
         }
         .frame(width: side, height: side)
     }
@@ -96,12 +101,17 @@ struct DaysWidgetView: View {
             Ring(progress: DayMath.progress(counter, now: entry.date), lineWidth: 3, trackWidth: 2, dotSize: 5, style: .vibrant)
                 .padding(5)
                 .widgetAccentable()
-            Text("\(n)")
-                .font(Theme.numeral(n >= 100 ? 22 : 26, weight: .thin))
-                .foregroundStyle(.white)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .padding(.horizontal, 10)
+            if DayMath.showsSun(counter, now: entry.date) {
+                Text(verbatim: "☀️")
+                    .font(.system(size: 20))
+            } else {
+                Text("\(n)")
+                    .font(Theme.numeral(n >= 100 ? 22 : 26, weight: .thin))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .padding(.horizontal, 10)
+            }
         }
         .containerBackground(for: .widget) { AccessoryWidgetBackground() }
     }

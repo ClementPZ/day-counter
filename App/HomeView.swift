@@ -270,19 +270,25 @@ struct CounterCard: View {
                         size: 11, tracking: 0.14)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-            VStack(alignment: .trailing, spacing: 4) {
-                Text("\(n)")
-                    .font(Theme.numeral(60))
-                    .tracking(-1.8)
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                Text(DayMath.unit(n))
-                    .font(.system(size: 13))
-                    .tracking(0.52)
-                    .foregroundStyle(Theme.muted)
+            if DayMath.showsSun(counter, now: today) {
+                Text(verbatim: "☀️")
+                    .font(.system(size: 44))
+                    .frame(maxHeight: .infinity)
+            } else {
+                VStack(alignment: .trailing, spacing: 4) {
+                    Text("\(n)")
+                        .font(Theme.numeral(60))
+                        .tracking(-1.8)
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                    Text(DayMath.unit(n))
+                        .font(.system(size: 13))
+                        .tracking(0.52)
+                        .foregroundStyle(Theme.muted)
+                }
+                .frame(maxHeight: .infinity, alignment: .bottomTrailing)
             }
-            .frame(maxHeight: .infinity, alignment: .bottomTrailing)
         }
         .padding(20)
         .frame(height: 128)

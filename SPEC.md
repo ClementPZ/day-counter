@@ -53,7 +53,9 @@ Examples: "Days before the holidays" (countdown), "Days without smoking"
   - H8. Swiping left and choosing Archive asks nothing, and the card drops
     below a line and an "Archived" mention, dimmed.
   - H9. Swiping an archived card right puts it back among the active ones.
-  - H10. A countdown whose date has passed shows 0 on a dimmed card.
+  - H10. A countdown whose date has passed shows a sun on a dimmed card.
+  - H11. A countdown at 0, on its day and after, shows a sun in place of the
+    number and "Days", never 0.
 - **New / Edit sheet**: title, mode (Countdown / Count up), date wheel
   (Target date or Start date).
   Count up only: "Count today as day 1" toggle, and a milestone selector
@@ -88,6 +90,7 @@ Examples: "Days before the holidays" (countdown), "Days without smoking"
     milestone set".
   - D5. The three dots menu lists Share and Edit, then Archive, then Delete,
     each with an icon and a separator between the three groups.
+  - D6. A countdown at 0 shows a sun in the ring, no number and no "Days".
 - Delete a counter from the edit sheet.
 - **Notes**: a checklist under the ring on Detail, never on Home nor the
   widget, reached by scrolling. One line is always present, ready to type
@@ -149,6 +152,7 @@ Done when:
 - W4. The lock screen circular widget shows the ring and the number.
 - W5. The day after, the widget number has changed without opening the app.
   (device)
+- W6. A countdown at 0 shows a sun in the ring on both widgets, never 0.
 
 ## Notifications
 
@@ -180,7 +184,6 @@ Caption uppercase 11, +16% tracking. Card 128 tall, 24 radius, 1px border,
 ## Open
 
 - Team ID and final bundle identifier, set before device testing.
-- Countdown after day 0: what the card and widget show once the date passed.
 
 ## Risk
 

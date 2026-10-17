@@ -77,18 +77,23 @@ struct DetailView: View {
                 VStack(spacing: 0) {
                     ZStack {
                         Ring(progress: DayMath.progress(counter, now: today), lineWidth: 3, dotSize: 6)
-                        VStack(spacing: 2) {
-                            Text("\(n)")
-                                .font(Theme.numeral(124))
-                                .tracking(-3.7)
-                                .foregroundStyle(.white)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.4)
-                                .padding(.horizontal, 36)
-                            Text(DayMath.unit(n))
-                                .font(.system(size: 15))
-                                .tracking(0.6)
-                                .foregroundStyle(Theme.muted)
+                        if DayMath.showsSun(counter, now: today) {
+                            Text(verbatim: "☀️")
+                                .font(.system(size: 88))
+                        } else {
+                            VStack(spacing: 2) {
+                                Text("\(n)")
+                                    .font(Theme.numeral(124))
+                                    .tracking(-3.7)
+                                    .foregroundStyle(.white)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.4)
+                                    .padding(.horizontal, 36)
+                                Text(DayMath.unit(n))
+                                    .font(.system(size: 15))
+                                    .tracking(0.6)
+                                    .foregroundStyle(Theme.muted)
+                            }
                         }
                     }
                     .frame(width: 320, height: 320)

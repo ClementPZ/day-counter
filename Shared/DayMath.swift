@@ -19,6 +19,11 @@ enum DayMath {
         }
     }
 
+    /// A countdown at 0, on its day and after, shows a sun instead of the number and its unit.
+    static func showsSun(_ counter: Counter, now: Date) -> Bool {
+        counter.mode == .countdown && days(counter, now: now) == 0
+    }
+
     /// Ring fill between 0 and 1, nil when the ring is static (count up without milestone).
     static func progress(_ counter: Counter, now: Date) -> Double? {
         switch counter.mode {
