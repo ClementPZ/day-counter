@@ -1,2 +1,2 @@
-Nouveautés de la 1.3 :
-- Invitez jusqu’à cinq personnes sur un compteur grâce à iCloud. Elles le voient et cochent la liste avec vous.
+Nouveautés de la 1.4 :
+- Le jour J, un compte à rebours affiche un soleil au lieu de 0. Il reste une fois la date passée.

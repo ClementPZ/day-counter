@@ -3,9 +3,9 @@
   "steps": {
     "frame": { "status": "done", "note": "Spec with 45 done when lines" },
     "design": { "status": "done", "note": "Designs in design/" },
-    "build": { "status": "done", "note": "1.3 build 7" },
+    "build": { "status": "done", "note": "1.4 build 8" },
     "check": { "status": "you", "note": "W2 failed on the simulator, verify the widget pick on a real iPhone" },
-    "ship": { "status": "waiting", "note": "1.3 build 7 waiting for Apple review, submitted 8 Oct" }
+    "ship": { "status": "waiting", "note": "1.4 build 8 waiting for Apple review, submitted 17 Oct" }
   },
   "check": {
     "date": "2026-10-09",
