@@ -71,9 +71,9 @@ struct DaysWidgetView: View {
                     .frame(maxWidth: .infinity)
             }
         }
-        .containerBackground(for: .widget) {
-            Theme.surface.overlay(ContainerRelativeShape().strokeBorder(Theme.hairline, lineWidth: 1))
-        }
+        // A plain fill, the system rounds it. A stroke on ContainerRelativeShape falls back to
+        // a square outline while the widget is being edited.
+        .containerBackground(Theme.surface, for: .widget)
     }
 
     private func ringNumber(_ n: Int, sun: Bool, progress: Double?, side: CGFloat, ratio: CGFloat) -> some View {
