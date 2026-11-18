@@ -1,2 +1,4 @@
-New in 1.4:
-- On the big day, a countdown shows a sun instead of 0. It stays once the date has passed.
+New in 1.5:
+- On the big day, a countdown ends with an explosion of emojis.
+- Custom order: sort your counters by hand. Press and hold a counter, then Move.
+- Press and hold a checklist line to drag it to a new place.

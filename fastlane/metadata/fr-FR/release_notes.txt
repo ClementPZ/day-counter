@@ -1,2 +1,4 @@
-Nouveautés de la 1.4 :
-- Le jour J, un compte à rebours affiche un soleil au lieu de 0. Il reste une fois la date passée.
+Nouveautés de la 1.5 :
+- Le jour J, un compte à rebours se termine par une explosion d’emojis.
+- Ordre perso : classez vos compteurs à la main. Appui long sur un compteur, puis Déplacer.
+- Appui long sur une ligne de la liste pour la glisser ailleurs.
