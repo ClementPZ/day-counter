@@ -211,6 +211,12 @@ struct DetailView: View {
             VStack(spacing: 0) {
                 ForEach(counter.notes) { line in
                     noteRow(line)
+                        .draggable(line.id.uuidString)
+                        .dropDestination(for: String.self) { items, _ in
+                            guard let raw = items.first, let from = UUID(uuidString: raw) else { return false }
+                            store.moveNote(of: id, moving: from, onto: line.id)
+                            return true
+                        }
                     if line.id != counter.notes.last?.id {
                         Divider().overlay(Theme.hairlineStrong)
                     }

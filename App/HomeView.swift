@@ -36,7 +36,7 @@ enum HomeFilter: String, CaseIterable {
 
 /// The order of the Home list. Pinned counters stay on top whatever the sort.
 enum HomeSort: String, CaseIterable, Identifiable {
-    case nearest, farthest, recent, title
+    case nearest, farthest, recent, title, custom
 
     var id: String { rawValue }
 
@@ -46,12 +46,13 @@ enum HomeSort: String, CaseIterable, Identifiable {
         case .farthest: String(localized: "Farthest date")
         case .recent: String(localized: "Recently added")
         case .title: String(localized: "A to Z")
+        case .custom: String(localized: "Custom order")
         }
     }
 
     /// "Nearest" is the gap in days between today and the counter's date, a
     /// countdown still to come and a count up started a while ago alike.
-    func ordered(_ counters: [Counter], today: Date) -> [Counter] {
+    func ordered(_ counters: [Counter], today: Date, custom: [UUID] = []) -> [Counter] {
         func gap(_ c: Counter) -> Int { abs(DayMath.daysBetween(today, c.date)) }
         let sorted: [Counter]
         switch self {
@@ -59,8 +60,23 @@ enum HomeSort: String, CaseIterable, Identifiable {
         case .farthest: sorted = counters.sorted { (gap($0), $0.createdAt) > (gap($1), $1.createdAt) }
         case .recent: sorted = counters.sorted { $0.createdAt > $1.createdAt }
         case .title: sorted = counters.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+        case .custom: sorted = Self.customRanked(counters, order: custom)
         }
         return sorted.filter(\.pinned) + sorted.filter { !$0.pinned }
+    }
+
+    /// The saved order first, counters it has never seen (added since) above it, newest first.
+    static func customRanked(_ counters: [Counter], order: [UUID]) -> [Counter] {
+        var rank: [UUID: Int] = [:]
+        for (i, id) in order.enumerated() where rank[id] == nil { rank[id] = i }
+        return counters.sorted { a, b in
+            switch (rank[a.id], rank[b.id]) {
+            case let (x?, y?): x < y
+            case (_?, nil): false
+            case (nil, _?): true
+            case (nil, nil): a.createdAt > b.createdAt
+            }
+        }
     }
 }
 
@@ -69,6 +85,9 @@ struct HomeView: View {
     @Environment(\.today) private var today
     @AppStorage("home.filter") private var filter: HomeFilter = .all
     @AppStorage("home.sort") private var sort: HomeSort = .recent
+    /// The order picked by hand, counter ids as JSON, kept on this phone like the pin.
+    @AppStorage("home.customOrder") private var customOrderJSON = ""
+    @State private var editMode: EditMode = .inactive
     @State private var path: [UUID] = []
     @State private var sheet: SheetTarget?
     @State private var pendingDelete: Counter?
@@ -80,7 +99,14 @@ struct HomeView: View {
                 Theme.background.ignoresSafeArea()
                 VStack(spacing: 0) {
                     TopBar(title: "Days") {
-                        if !store.counters.isEmpty { sortMenu }
+                        if editMode.isEditing {
+                            IconButton(systemName: "checkmark", bordered: true, color: Theme.ringEnd) {
+                                withAnimation { editMode = .inactive }
+                            }
+                            .accessibilityLabel("Done")
+                        } else if !store.counters.isEmpty {
+                            sortMenu
+                        }
                     } trailing: {
                         IconButton(systemName: "plus", bordered: true, color: Theme.ringEnd) { sheet = .new }
                             .accessibilityLabel("New counter")
@@ -163,7 +189,7 @@ struct HomeView: View {
 
     @ViewBuilder
     private var list: some View {
-        let items = sort.ordered(store.counters.filter(filter.accepts), today: today)
+        let items = sort.ordered(store.counters.filter(filter.accepts), today: today, custom: customOrder)
         if items.isEmpty {
             Text(filter == .countdown ? "No countdowns" : "No count ups")
                 .font(.system(size: 15))
@@ -175,6 +201,7 @@ struct HomeView: View {
             let archived = items.filter(\.archived)
             List {
                 ForEach(active) { row($0) }
+                    .onMove { source, destination in move(active, from: source, to: destination) }
                 if !archived.isEmpty {
                     archiveDivider
                     ForEach(archived) { row($0) }
@@ -185,6 +212,24 @@ struct HomeView: View {
             .scrollIndicators(.hidden)
             .contentMargins(.top, 10, for: .scrollContent)
             .contentMargins(.bottom, 18, for: .scrollContent)
+            .environment(\.editMode, $editMode)
+        }
+    }
+
+    private var customOrder: [UUID] {
+        (try? JSONDecoder().decode([UUID].self, from: Data(customOrderJSON.utf8))) ?? []
+    }
+
+    /// The moved counters take the places they held in the saved order, so a filtered list leaves the others where they were.
+    private func move(_ shown: [Counter], from source: IndexSet, to destination: Int) {
+        var reordered = shown
+        reordered.move(fromOffsets: source, toOffset: destination)
+        let shownIDs = Set(shown.map(\.id))
+        var incoming = reordered.map(\.id).makeIterator()
+        let full = HomeSort.customRanked(store.counters.filter { !$0.archived }, order: customOrder).map(\.id)
+        let order = full.map { shownIDs.contains($0) ? (incoming.next() ?? $0) : $0 }
+        if let data = try? JSONEncoder().encode(order), let json = String(data: data, encoding: .utf8) {
+            customOrderJSON = json
         }
     }
 }
@@ -205,7 +250,7 @@ extension HomeView {
     }
 
     private func row(_ counter: Counter) -> some View {
-        Button { path.append(counter.id) } label: { CounterCard(counter: counter) }
+        Button { if !editMode.isEditing { path.append(counter.id) } } label: { CounterCard(counter: counter) }
             .buttonStyle(.plain)
             .listRowInsets(EdgeInsets(top: 6, leading: 24, bottom: 6, trailing: 24))
             .listRowSeparator(.hidden)
@@ -243,6 +288,12 @@ extension HomeView {
             .contextMenu {
                 if counter.role != .guest {
                     Button("Edit", systemImage: "pencil") { sheet = .edit(counter) }
+                }
+                if !counter.archived {
+                    Button("Move", systemImage: "arrow.up.arrow.down") {
+                        sort = .custom
+                        withAnimation { editMode = .active }
+                    }
                 }
                 Button(counter.archived ? "Unarchive" : "Archive",
                        systemImage: counter.archived ? "tray.and.arrow.up" : "archivebox") {

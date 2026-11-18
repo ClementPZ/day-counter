@@ -53,6 +53,20 @@ final class CounterStore {
         for line in before where !kept.contains(line.id) { cloud.noteDeleted(counterID: id, role: role, noteID: line.id) }
     }
 
+    /// Long press and drag of a checklist line: it takes the place of the line it is dropped on.
+    /// A shared counter renumbers its lines, so the new order reaches the others.
+    func moveNote(of id: UUID, moving: UUID, onto target: UUID) {
+        updateNotes(of: id) { counter in
+            guard moving != target,
+                  let from = counter.notes.firstIndex(where: { $0.id == moving }),
+                  let to = counter.notes.firstIndex(where: { $0.id == target }) else { return }
+            counter.notes.move(fromOffsets: IndexSet(integer: from), toOffset: to > from ? to + 1 : to)
+            if counter.role != .local {
+                for j in counter.notes.indices { counter.notes[j].order = Double(j + 1) * 1024 }
+            }
+        }
+    }
+
     /// Pinning changes neither the widget nor a notification, so it skips both reloads.
     func togglePin(id: UUID) {
         guard let i = counters.firstIndex(where: { $0.id == id }) else { return }
