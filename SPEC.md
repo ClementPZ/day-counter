@@ -188,3 +188,32 @@ Caption uppercase 11, +16% tracking. Card 128 tall, 24 radius, 1px border,
 ## Risk
 
 App Store review time is not in our hands. Submit as early as possible.
+
+## Moved from HANDOFF, 9 Dec 2026
+
+Detail as it stood when HANDOFF.md was shortened, kept word for word. The
+current state and the next moves live in HANDOFF.md.
+
+- **1.1 build 5 is live** (id6816046229), released 7 Oct 15:56 UTC, and the **EU is open**: the iTunes lookup returned 1 result at version 1.1 for FR, DE, ES, IT, NL, BE, GB and US at 23:39 CEST. Read from the public lookup only, App Store Connect was not signed in on Chrome that day. The DSA trader banner had kept the EU out, fixed by declaring "not a trader" at account level on 6 Oct.
+- 1.1 content: Home filter and sort, swipe pin and delete, celebration, notification titles, wrapping checklist lines, SPEC.md "Screens" holds the product. Verified on the simulator in both languages, not on a device. The shipped 1.1 IPA holds the new strings (checked 8 Oct). Clement saw none of it: the live store screenshots still show the 1.0 Home, the description omits it, and his iPhone is probably on 1.0. All three fix themselves with 1.2 and an App Store update.
+- **1.5 build 9 is Waiting for Review**, submitted 18 Nov 18:33 CEST by the session through the API key, version state read back from App Store Connect (`WAITING_FOR_REVIEW`), release automatic on approval. 1.4 (a sun instead of 0 on its day, card, Detail and widgets) is live, iTunes lookup 18 Nov. 1.5: emoji explosion (240 emojis, 3 waves) on the day J celebration, custom order for Home counters (sort menu and long press Move, kept on this phone) and for checklist lines (long press and drag), widget background without the stroke that turned it square while edited. None of it was seen running: the simulator was down (CoreSimulator older than Xcode), only a clean build and an altool validation. The widget fix is a guess at the cause, check it on the iPhone, along with the burst smoothness, the Home move mode and dragging a note without disturbing typing.
+- **1.3 build 7 is live** since 9 Oct (iTunes lookup), submitted 8 Oct 18:04 CEST by Clement's terminal (`listing`, `attach`, `submit`), read back from App Store Connect, release automatic on approval. 1.2 was removed from review at his go, its changes ship inside 1.3. Sharing was never tested on two devices, TestFlight build 7 is the chance. Production CloudKit schema and the privacy page are live. Archive and the three dots menu are in. See SHARING.md.
+- Checked against the spec 9 Oct: SPEC.md carries 45 "Done when" lines, the `check-app` skill ran all of them on the iPhone 17 simulator on the code at `7239bed`, 34 pass, 1 fail (W2), 10 need a device (S2 to S8, W5, N2, N3). Verdicts and the five step statuses are in `flow.json`, read by the dashboard [[Projects/app-flow/README|app-flow]]. H10 now reads a sun, H11, D6 and W6 were added 17 Oct and never checked.
+- Notes live inside `Counter` in the same App Group JSON. `CounterStore.updateNotes` saves without reloading widgets or notifications, a reload per tick would spend WidgetKit's daily budget. Checklist only, no mode choice, Clement's call 27 Sep, simpler and reached in place rather than through a separate screen.
+- App icon: a plain "D" in the ring gradient on the app's dark, light weight, drawn with CoreGraphics, no design file.
+- App Store name "Days: Countdown & Count up", colon like SpotA, "Days" alone collides with an existing countdown app.
+- Two languages, English source and French, one catalog in `Shared/` compiled into app and widget, simpler than one per target.
+- French name "Days: Compteur de jours", "Days: Compte à rebours" is taken by another account, so that term moved to the French subtitle. Modes read "Compte à rebours" and "Compte croissant", milestones "palier".
+- Home screen widget is `systemSmall` only, plus lock screen `accessoryCircular`, the designs include it.
+- iOS 17 minimum, needed for App Intents widget configuration.
+- Day 0 or 1 is a per counter toggle, count up only, the user decides at creation.
+- Milestones are "every X days" from a menu, count up only, a repeating goal fits streaks better than fixed presets.
+- No counter icons, keeps the card as plain as the design intent.
+- Notifications at 9am, a countdown at 0 and each milestone, a quiet hour rather than midnight. Five milestones ahead per counter, rescheduled on every save and every foreground, iOS caps pending requests at 64.
+- A countdown at 0, on its day and after, shows a sun, never 0, Clement's call 17 Oct. Past its date it reads "Passed on <date>", its card dimmed to 80% on Home, Edit sets a new date, Delete removes it. Clement's call 25 Sep.
+- The widget falls back to the first counter when none is chosen or the chosen one is deleted, never an empty widget while counters exist.
+- Home is a native `List`, only it gives swipe actions. Right swipe pins, left swipe deletes behind a confirmation, the context menu delete asks too. Pinning saves without reloading widgets or notifications, like notes.
+- Filter (All, Countdown, Count up) and sort persist in `@AppStorage`. Sort is nearest date, farthest date, recently added (default), A to Z, pinned counters stay on top whatever the sort. "Nearest" is the gap in days between today and the counter's date, so a countdown ahead and a count up behind compare on one scale.
+- The celebration plays once per moment, on the day, when the app comes to the foreground with no sheet open: a countdown reaching 0, a count up milestone. A `UserDefaults` ledger keyed by counter, moment and date remembers it, editing the date re-arms it. Full screen title, confetti, success haptic, tap or 5 seconds to close, no confetti under Reduce Motion.
+- A notification's title is the counter's title, the body says what happened, so the Notification Center reads at a glance. Clement's call 6 Oct.
+- The DSA trader status is account level by default, each app can override it, and it can change later (Business, Agreements, Digital Services Act). It must move to trader before any app earns money, Apple counts revenue, in-app purchases and ads as trader signals. Spot A or another app monetizing is the trigger.
